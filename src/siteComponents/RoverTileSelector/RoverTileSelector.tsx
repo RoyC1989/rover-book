@@ -9,6 +9,7 @@ import OpportunityFoto from '../../resources/images/Opportunity.jpg';
 import OpportunityFotoMini from '../../resources/images/OpportunityMini.jpg';
 import SpiritFoto from '../../resources/images/Spirit.jpg';
 import SpiritFotoMini from '../../resources/images/SpiritMini.jpg';
+import { Rovers } from '../../enums/Rovers';
 
 
 //must be server functions
@@ -22,15 +23,15 @@ export default function RoverTileSelector() {
   const [spiritManifest, setSpiritManifest] = useState({} as RoverManifest)
 
   useEffect(() => {
-    NASAApi.CuriosityManifest().then((manifest) => {
+    NASAApi.Manifest(Rovers.Curiosity).then((manifest) => {
       setCuriosityManifest(manifest)
     });
 
-    NASAApi.OpportunityManifest().then((manifest) => {
+    NASAApi.Manifest(Rovers.Opportunity).then((manifest) => {
       setOpportunityManifest(manifest)
     });
 
-    NASAApi.SpiritManifest().then((manifest) => {
+    NASAApi.Manifest(Rovers.Spirit).then((manifest) => {
       setSpiritManifest(manifest)
     });
   }, []);

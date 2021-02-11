@@ -39,43 +39,15 @@ export default class NASAMarsRoverApi {
   }
 
   /**
-   * CuriosityManifest retrieves the manifest of the Curiosity rover, costs 1 api Call.
+   * Retrieves the manifest of the requested rover, costs 1 api Call.
    */
-  public async CuriosityManifest(): Promise<RoverManifest> {
+  public async Manifest(rover: Rovers): Promise<RoverManifest> {
     if (this._APIKey !== this._StaticAPIKey) {
-      const manifestResponse = await this.CallApi(this.manifestEndpoint + "/" + Rovers.Curiosity);
+      const manifestResponse = await this.CallApi(this.manifestEndpoint + "/" + rover);
       const manifest = await manifestResponse.json();
       return manifest.photo_manifest as RoverManifest;
     } else {
-      const staticRespone = (await import('./NASAMarsRoverApiStatic/CuriosityManifest')).default as any;
-      return staticRespone.photo_manifest as RoverManifest;
-    }
-  }
-
-  /**
-   * OpportunityManifest retrieves the manifest of the Opportunity rover, costs 1 api Call.
-   */
-  public async OpportunityManifest(): Promise<RoverManifest> {
-    if (this._APIKey !== this._StaticAPIKey) {
-      const manifestResponse = await this.CallApi(this.manifestEndpoint + "/" + Rovers.Opportunity);
-      const manifest = await manifestResponse.json();
-      return manifest.photo_manifest as RoverManifest;
-    } else {
-      const staticRespone = (await import('./NASAMarsRoverApiStatic/OpportunityManifest')).default as any;
-      return staticRespone.photo_manifest as RoverManifest;
-    }
-  }
-
-  /**
-   * SpiritManifest retrieves the manifest of the Spirit rover, costs 1 api Call.
-   */
-  public async SpiritManifest(): Promise<RoverManifest> {
-    if (this._APIKey !== this._StaticAPIKey) {
-      const manifestResponse = await this.CallApi(this.manifestEndpoint + "/" + Rovers.Spirit);
-      const manifest = await manifestResponse.json();
-      return manifest.photo_manifest as RoverManifest;
-    } else {
-      const staticRespone = (await import('./NASAMarsRoverApiStatic/SpiritManifest')).default as any;
+      const staticRespone = (await import(`./NASAMarsRoverApiStatic/${rover}Manifest`)).default as any;
       return staticRespone.photo_manifest as RoverManifest;
     }
   }
