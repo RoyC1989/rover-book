@@ -13,7 +13,7 @@ import { Rovers } from '../../enums/Rovers';
 
 
 //must be server functions
-import NASAMarsRoverApi from '../../classes/NASAMarsRoverApi'
+import NASAMarsRoverApi from '../../classes/NASAMarsRoverApi';
 
 const NASAApi = new NASAMarsRoverApi("STATIC_DATA");
 

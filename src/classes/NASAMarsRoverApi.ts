@@ -1,5 +1,6 @@
 import RoverManifest from "../interfaces/RoverManifest";
 import { Rovers } from '../enums/Rovers';
+import Photos from "../interfaces/Photos";
 
 export default class NASAMarsRoverApi {
 
@@ -17,7 +18,7 @@ export default class NASAMarsRoverApi {
    */
   constructor(APIKey?: string) {
     this._APIKey = (APIKey) ? APIKey : "DEMO_KEY"
-    if (this._APIKey === this._StaticAPIKey){
+    if (this._APIKey === this._StaticAPIKey) {
       console.warn("Using mock data.")
     }
   }
@@ -29,7 +30,6 @@ export default class NASAMarsRoverApi {
       url.search = new URLSearchParams(queryParameters).toString();
     }
     else {
-
       url.search = new URLSearchParams({ api_key: this._APIKey }).toString();
     }
 
@@ -49,6 +49,22 @@ export default class NASAMarsRoverApi {
     } else {
       const staticRespone = (await import(`./NASAMarsRoverApiStatic/${rover}Manifest`)).default as any;
       return staticRespone.photo_manifest as RoverManifest;
+    }
+  }
+
+  /**
+   * 
+   * @param rover desired rover you want to retrieve photos from.
+   * @param sol desired sol you want to have the photos of.
+   */
+  public async GetPhotosBySol(rover: Rovers, sol: Number): Promise<Photos> {
+    if (this._APIKey !== this._StaticAPIKey) {
+      const photosResponse = await this.CallApi(this.roverEndpoint + "/" + rover + "/photos", { sol: sol });
+      const photos = await photosResponse.json();
+      return photos as Photos;
+    } else {
+      const staticRespone = (await import(`./NASAMarsRoverApiStatic/${rover}PhotosSol${sol}`)).default as any;
+      return staticRespone as Photos;
     }
   }
 }
