@@ -4,7 +4,6 @@
 @import url('https://fonts.googleapis.com/css?family=Nunito:400,700');
 
 body {
-  @extend .has-navbar-fixed-top;
   height: 100vh !important;
   background-image: url("./resources/images/marsBackground.jpg");
   background-position: center;
@@ -17,5 +16,22 @@ html {
   background-color: #000000 !important;
   overflow: hidden !important;
 }
+
+.has-backdrop-blur{
+  backdrop-filter: blur(10px) brightness(60%);
+}
+
+@media (update: slow) {
+  .has-backdrop-blur{
+    backdrop-filter: blur(0px) brightness(20%);
+  }
+}
+@media (update: none) {
+  .has-backdrop-blur{
+    backdrop-filter: blur(0px) brightness(20%);
+  }
+}
+
+$navbar-background-color: "#00000000";
 
 @import "~bulma/bulma";

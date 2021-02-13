@@ -38,6 +38,7 @@ export default function RoverTileSelector() {
 
   return (
     <div id="roverSelection" className="section">
+      <div className="is-hidden-desktop" style={{height: 24}}></div>
       <div className="container">
         <div className="columns is-desktop">
           <div className="column">

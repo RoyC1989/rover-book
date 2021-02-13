@@ -10,7 +10,7 @@ import {
 function App() {
 
   return (
-    <div className="App">
+    <div className="App is-unselectable">
       <Router>
         <NavBar></NavBar>
         <Switch>
