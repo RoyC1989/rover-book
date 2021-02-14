@@ -1,6 +1,7 @@
 import React from 'react';
 import RoverManifest from '../../../interfaces/RoverManifest';
 import './RoverTile.scss';
+import { useHistory } from 'react-router-dom';
 
 interface RovertileProps extends RoverManifest {
   roverPicture960p?: string,
@@ -8,7 +9,7 @@ interface RovertileProps extends RoverManifest {
 }
 
 export default function RoverTile(props: RovertileProps) {
-
+  const history = useHistory()
   let statusClassName = "level-right is-capitalized"
   switch (props.status) {
     case "complete":
@@ -23,7 +24,7 @@ export default function RoverTile(props: RovertileProps) {
   }
 
   return (
-    <div className="card has-background-dark is-family-code has-text-primary-light is-clickable">
+    <div className="card has-background-dark is-family-code has-text-primary-light is-clickable" onClick={() => {history.push(`/${props.name}`)}}>
       <div className="card-image is-hidden-touch">
         <img src={(props.roverPicture960p) ? props.roverPicture960p : "https://bulma.io/images/placeholders/1280x960.png"} alt="Placeholder" />
       </div>
