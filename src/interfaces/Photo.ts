@@ -8,4 +8,5 @@ export default interface Photo {
   img_src: string,
   earth_date: string,
   rover: Rover,
+  meta: any
 }

@@ -2,5 +2,6 @@ export default interface ManifestPhotos{
   sol: number,
   earth_date: string,
   total_photos: number,
-  cameras: string[]
+  cameras: string[],
+  meta: any
 }
