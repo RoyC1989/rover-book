@@ -6,17 +6,29 @@ import NASAMarsRoverApi from '../../../classes/NASAMarsRoverApi';
 import { Rovers } from '../../../enums/Rovers';
 import Photo from '../../../interfaces/Photo';
 import PhotoRenderer from '../PhotoRenderer/PhotoRenderer';
+import useIntersectObserver from '../../../hooks/useIntersectObserver';
 
 const NASAApi = new NASAMarsRoverApi('STATIC_DATA');
 
 interface SolPhotoRendererProps {
   manifestPhotos: ManifestPhotos,
   roverName: Rovers,
+  didReachEnd: Function
 }
 
 export default function SolRenderer(props: SolPhotoRendererProps) {
   const [photos, setPhotos] = useState<Photo[]>();
-  const [renderingPhotos, setRenderingPhotos] = useState<JSX.Element[]>()
+  const [renderingPhotos, setRenderingPhotos] = useState<JSX.Element[]>();
+
+  const [toObserve, observer] = useIntersectObserver({root: null, rootMargin: '0px', threshold: [0.5]})
+
+  if (observer) {
+    if ((observer as IntersectionObserverEntry).isIntersecting){
+      if(props.didReachEnd !== undefined){
+        props.didReachEnd();
+      }
+    }
+  }
 
   useEffect(() => {
     if (props.manifestPhotos !== undefined && props.roverName) {
@@ -27,11 +39,10 @@ export default function SolRenderer(props: SolPhotoRendererProps) {
   }, [props.manifestPhotos, props.roverName]);
 
   useEffect(() => {
-    console.log(photos);
     let Rendering: JSX.Element[] = [];
-    photos?.forEach((photo) => {
+    photos?.forEach((photo, index) => {
       Rendering.push(
-        <PhotoRenderer srcImage={photo.img_src}></PhotoRenderer>
+        <PhotoRenderer key={index} srcImage={photo.img_src}></PhotoRenderer>
       )
     })
     setRenderingPhotos(Rendering);
@@ -76,6 +87,7 @@ export default function SolRenderer(props: SolPhotoRendererProps) {
         <div style={{ height: 52 }}></div>
         <div className='columns is-multiline is-mobile is-variable is-1'>
           {renderingPhotos}
+          <div ref={ toObserve as any } className='column is-3'></div>
         </div>
       </div>
     </div>

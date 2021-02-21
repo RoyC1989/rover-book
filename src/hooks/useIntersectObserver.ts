@@ -6,7 +6,7 @@ interface observableProps {
   threshold: number | number[]
 }
 
-export default (props: observableProps) => {
+export default function useIntersectObserver(props: observableProps) {
   const {root, rootMargin, threshold} = props;
 
   const [entry, updateEntry] = useState<IntersectionObserverEntry>();
