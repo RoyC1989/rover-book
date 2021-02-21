@@ -8,11 +8,10 @@ import Photo from '../../../interfaces/Photo';
 import PhotoRenderer from '../PhotoRenderer/PhotoRenderer';
 import useIntersectObserver from '../../../hooks/useIntersectObserver';
 
-const NASAApi = new NASAMarsRoverApi('STATIC_DATA');
-
 interface SolPhotoRendererProps {
   manifestPhotos: ManifestPhotos,
   roverName: Rovers,
+  nasaApi: NASAMarsRoverApi,
   didReachEnd: Function
 }
 
@@ -32,7 +31,7 @@ export default function SolRenderer(props: SolPhotoRendererProps) {
 
   useEffect(() => {
     if (props.manifestPhotos !== undefined && props.roverName) {
-      NASAApi.GetPhotosBySol(props.roverName, props.manifestPhotos.sol).then((response) => {
+      props.nasaApi.GetPhotosBySol(props.roverName, props.manifestPhotos.sol).then((response) => {
         setPhotos(response.photos);
       });
     }

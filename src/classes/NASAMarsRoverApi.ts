@@ -47,6 +47,7 @@ export default class NASAMarsRoverApi {
       const manifest = await manifestResponse.json();
       return manifest.photo_manifest as RoverManifest;
     } else {
+      console.log("static manifest")
       const staticRespone = (await import(`./NASAMarsRoverApiStatic/${rover}Manifest`)).default as any;
       return staticRespone.photo_manifest as RoverManifest;
     }
@@ -63,6 +64,7 @@ export default class NASAMarsRoverApi {
       const photos = await photosResponse.json();
       return photos as Photos;
     } else {
+      console.log("static photos")
       const staticRespone = (await import(`./NASAMarsRoverApiStatic/${rover}PhotosSol`)).default as any;
       return staticRespone as Photos;
     }

@@ -3,10 +3,12 @@ import RoverManifest from '../../interfaces/RoverManifest';
 import SolRenderer from './SolRenderer/SolRenderer';
 import './RoverGallery.scss'
 import { Rovers } from '../../enums/Rovers';
+import NASAMarsRoverApi from '../../classes/NASAMarsRoverApi';
 
 interface RoverGalleryProps {
   manifest: RoverManifest,
-  roverName: Rovers
+  roverName: Rovers,
+  nasaApi: NASAMarsRoverApi
 }
 
 export default function RoverGallery(props: RoverGalleryProps) {
@@ -18,13 +20,14 @@ export default function RoverGallery(props: RoverGalleryProps) {
   if (manifest.photos !== undefined && manifest.photos.length !== 0) {
     manifest.photos.slice().reverse().forEach((Photos, index) => {
       if(index <= maxSolsRendered){
-        Rendering.push(<SolRenderer roverName={props.roverName} manifestPhotos={Photos} key = { Photos.sol } didReachEnd={() => {
+        Rendering.push(
+        <SolRenderer nasaApi={props.nasaApi} roverName={props.roverName} manifestPhotos={Photos} key = { Photos.sol } didReachEnd={() => {
           if(index === maxSolsRendered){
             setTimeout(() => {
               setMaxSolsRendered(maxSolsRendered + 1);
             }, 100);
           }
-        }}></SolRenderer >)
+        }}/>)
       }
   })
 }

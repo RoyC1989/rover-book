@@ -13,7 +13,7 @@ import RoverGallery from './siteComponents/RoverGallery/RoverGallery';
 //must be server functions
 import NASAMarsRoverApi from './classes/NASAMarsRoverApi';
 
-const NASAApi = new NASAMarsRoverApi("STATIC_DATA");
+const NASAApi = new NASAMarsRoverApi("HeSiafkMpqgaqP43aPKdYS60hxjlubNWf21nhfXT");
 
 function App() {
   const [curiosityManifest, setCuriosityManifest] = useState({} as RoverManifest)
@@ -40,13 +40,13 @@ function App() {
         <NavBar></NavBar>
         <Switch>
           <Route path="/curiosity">
-            <RoverGallery roverName={Rovers.Curiosity} manifest={curiosityManifest} />
+            <RoverGallery nasaApi={NASAApi} roverName={Rovers.Curiosity} manifest={curiosityManifest} />
           </Route>
           <Route path="/opportunity">
-            <RoverGallery roverName={Rovers.Opportunity} manifest={opportunityManifest} />
+            <RoverGallery nasaApi={NASAApi} roverName={Rovers.Opportunity} manifest={opportunityManifest} />
           </Route>
           <Route path="/spirit">
-            <RoverGallery roverName={Rovers.Spirit} manifest={spiritManifest} />
+            <RoverGallery nasaApi={NASAApi} roverName={Rovers.Spirit} manifest={spiritManifest} />
           </Route>
           <Route path="/">
             <RoverTileSelector curiosityManifest={curiosityManifest} opportunityManifest={opportunityManifest} spiritManifest={spiritManifest} />
