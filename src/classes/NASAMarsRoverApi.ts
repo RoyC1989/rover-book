@@ -63,7 +63,7 @@ export default class NASAMarsRoverApi {
       const photos = await photosResponse.json();
       return photos as Photos;
     } else {
-      const staticRespone = (await import(`./NASAMarsRoverApiStatic/${rover}PhotosSol${sol}`)).default as any;
+      const staticRespone = (await import(`./NASAMarsRoverApiStatic/${rover}PhotosSol`)).default as any;
       return staticRespone as Photos;
     }
   }

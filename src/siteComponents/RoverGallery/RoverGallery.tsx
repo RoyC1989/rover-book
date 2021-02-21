@@ -10,7 +10,7 @@ interface RoverGalleryProps {
 }
 
 export default function RoverGallery(props: RoverGalleryProps) {
-  const [maxSolsRendered, setMaxSolsRendered] = useState(0);
+  const [maxSolsRendered, setMaxSolsRendered] = useState(2);
 
   const manifest = props.manifest;
   console.log(manifest);
