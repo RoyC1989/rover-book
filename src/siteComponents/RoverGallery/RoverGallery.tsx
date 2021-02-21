@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import RoverManifest from '../../interfaces/RoverManifest';
-import SolPhotoRenderer from './SolPhotoRenderer/SolPhotoRenderer';
+import SolRenderer from './SolRenderer/SolRenderer';
 import './RoverGallery.scss'
 import { Rovers } from '../../enums/Rovers';
 
@@ -10,7 +10,7 @@ interface RoverGalleryProps {
 }
 
 export default function RoverGallery(props: RoverGalleryProps) {
-  const [maxSolsRendered, setMaxSolsRendered] = useState(2);
+  const [maxSolsRendered, setMaxSolsRendered] = useState(1);
 
   const manifest = props.manifest;
   console.log(manifest);
@@ -19,7 +19,7 @@ export default function RoverGallery(props: RoverGalleryProps) {
   if (manifest.photos !== undefined && manifest.photos.length !== 0) {
     manifest.photos.slice().reverse().forEach((Photos, index) => {
       if(index <= maxSolsRendered){
-        Rendering.push(<SolPhotoRenderer roverName={props.roverName} manifestPhotos={Photos} key = { Photos.sol } ></SolPhotoRenderer >)
+        Rendering.push(<SolRenderer roverName={props.roverName} manifestPhotos={Photos} key = { Photos.sol } ></SolRenderer >)
       }
   })
 }

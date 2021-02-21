@@ -5,15 +5,16 @@ import ManifestPhotos from '../../../interfaces/ManifestPhotos';
 import NASAMarsRoverApi from '../../../classes/NASAMarsRoverApi';
 import { Rovers } from '../../../enums/Rovers';
 import Photo from '../../../interfaces/Photo';
+import PhotoRenderer from '../PhotoRenderer/PhotoRenderer';
 
 const NASAApi = new NASAMarsRoverApi('STATIC_DATA');
 
 interface SolPhotoRendererProps {
   manifestPhotos: ManifestPhotos,
-  roverName: Rovers
+  roverName: Rovers,
 }
 
-export default function SolPhotoRenderer(props: SolPhotoRendererProps) {
+export default function SolRenderer(props: SolPhotoRendererProps) {
   const [photos, setPhotos] = useState<Photo[]>();
   const [renderingPhotos, setRenderingPhotos] = useState<JSX.Element[]>()
 
@@ -30,9 +31,7 @@ export default function SolPhotoRenderer(props: SolPhotoRendererProps) {
     let Rendering: JSX.Element[] = [];
     photos?.forEach((photo) => {
       Rendering.push(
-        <figure className='image column is-3'>
-          <img className='' src={photo.img_src} style={{ borderRadius: '0.5rem' }} alt='' />
-        </figure>
+        <PhotoRenderer srcImage={photo.img_src}></PhotoRenderer>
       )
     })
     setRenderingPhotos(Rendering);
