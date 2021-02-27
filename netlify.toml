@@ -1,2 +1,20 @@
 [build]
   functions = "src/netlify/functions"
+  
+[[redirects]]
+  from = "/curiosity"
+  to = "/"
+  status = 200
+  force = true 
+
+[[redirects]]
+  from = "/opportunity"
+  to = "/"
+  status = 200
+  force = true 
+
+[[redirects]]
+  from = "/spirit"
+  to = "/"
+  status = 200
+  force = true 
