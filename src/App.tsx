@@ -52,6 +52,7 @@ function App() {
           </Route>
         </Switch>
       </Router>
+      <label style={{position: "fixed", bottom: 2, right: 8}}>images and Api provided by <a href="https://api.nasa.gov/" target="_blank" rel="noreferrer">nasa.gov</a></label>
     </div>
   );
 }
