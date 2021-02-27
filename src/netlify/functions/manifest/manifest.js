@@ -10,6 +10,8 @@ const handler = async (event) => {
       }
     });
 
+    console.log(`Key uses remaining: ${roverManifestResponse.headers['x-ratelimit-remaining']}/${roverManifestResponse.headers['x-ratelimit-limit']}.`)
+
     return {
       statusCode: roverManifestResponse.status,
       body: JSON.stringify(roverManifestResponse.data)

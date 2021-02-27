@@ -8,10 +8,6 @@ export default class NetlifyNasaWrapper implements API {
   private manifestEndpoint = '/.netlify/functions/manifest';
   private photosBySol = '/.netlify/functions/photosBySol';
 
-  constructor() {
-    
-  }
-
   private CallApi(path: string, queryParameters?: any): Promise<Response> {
     var url = new URL(window.location.origin + path);
     if (queryParameters) {

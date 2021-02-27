@@ -8,7 +8,7 @@ export default function NavBar() {
   return(
     <nav className="navbar has-backdrop-blur is-family-code is-fixed-top front" role="navigation" aria-label="main navigation">
       <div className="navbar-brand is-size-4 has-text-justify front">
-        <div className="has-text-primary-light navbar-item front" onClick={() => {history.push('/')}}>
+        <div className="has-text-primary-light navbar-item front is-clickable" onClick={() => {history.push('/')}}>
         RoverBook
         </div>
       </div>
