@@ -1,8 +1,9 @@
 import RoverManifest from "../interfaces/RoverManifest";
 import { Rovers } from '../enums/Rovers';
 import Photos from "../interfaces/Photos";
+import API from "../interfaces/API";
 
-export default class NASAMarsRoverApi {
+export default class NASAMarsRoverApi implements API {
 
   private apiEndpoint = "https://api.nasa.gov/mars-photos/api/v1";
   private manifestEndpoint = this.apiEndpoint + "/manifests";

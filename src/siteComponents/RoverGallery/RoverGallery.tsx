@@ -3,12 +3,12 @@ import RoverManifest from '../../interfaces/RoverManifest';
 import SolRenderer from './SolRenderer/SolRenderer';
 import './RoverGallery.scss'
 import { Rovers } from '../../enums/Rovers';
-import NASAMarsRoverApi from '../../classes/NASAMarsRoverApi';
+import API from '../../interfaces/API';
 
 interface RoverGalleryProps {
   manifest: RoverManifest,
   roverName: Rovers,
-  nasaApi: NASAMarsRoverApi
+  nasaApi: API
 }
 
 export default function RoverGallery(props: RoverGalleryProps) {

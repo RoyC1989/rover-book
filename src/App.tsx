@@ -10,10 +10,9 @@ import { Rovers } from './enums/Rovers';
 import RoverManifest from './interfaces/RoverManifest';
 import RoverGallery from './siteComponents/RoverGallery/RoverGallery';
 
-//must be server functions
-import NASAMarsRoverApi from './classes/NASAMarsRoverApi';
+import NetlifyNasaWrapper from './classes/NetlifyNasaWrapper';
 
-const NASAApi = new NASAMarsRoverApi("HeSiafkMpqgaqP43aPKdYS60hxjlubNWf21nhfXT");
+const NASAApi = new NetlifyNasaWrapper();
 
 function App() {
   const [curiosityManifest, setCuriosityManifest] = useState({} as RoverManifest)

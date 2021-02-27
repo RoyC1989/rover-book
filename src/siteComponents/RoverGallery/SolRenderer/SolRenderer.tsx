@@ -2,16 +2,16 @@ import React, { useEffect, useState } from 'react';
 import ManifestPhotos from '../../../interfaces/ManifestPhotos';
 
 //must be server functions
-import NASAMarsRoverApi from '../../../classes/NASAMarsRoverApi';
 import { Rovers } from '../../../enums/Rovers';
 import Photo from '../../../interfaces/Photo';
 import PhotoRenderer from '../PhotoRenderer/PhotoRenderer';
 import useIntersectObserver from '../../../hooks/useIntersectObserver';
+import API from '../../../interfaces/API';
 
 interface SolPhotoRendererProps {
   manifestPhotos: ManifestPhotos,
   roverName: Rovers,
-  nasaApi: NASAMarsRoverApi,
+  nasaApi: API,
   didReachEnd: Function
 }
 
@@ -35,7 +35,7 @@ export default function SolRenderer(props: SolPhotoRendererProps) {
         setPhotos(response.photos);
       });
     }
-  }, [props.manifestPhotos, props.roverName]);
+  }, [props.manifestPhotos, props.roverName, props.nasaApi]);
 
   useEffect(() => {
     let Rendering: JSX.Element[] = [];
