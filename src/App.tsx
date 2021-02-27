@@ -1,24 +1,58 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import './App.scss';
 import { NavBar, RoverTileSelector } from './siteComponents';
-import { 
+import {
   BrowserRouter as Router,
   Switch,
-  Route
+  Route,
 } from "react-router-dom";
+import { Rovers } from './enums/Rovers';
+import RoverManifest from './interfaces/RoverManifest';
+import RoverGallery from './siteComponents/RoverGallery/RoverGallery';
+
+import NetlifyNasaWrapper from './classes/NetlifyNasaWrapper';
+
+const NASAApi = new NetlifyNasaWrapper();
 
 function App() {
+  const [curiosityManifest, setCuriosityManifest] = useState({} as RoverManifest)
+  const [opportunityManifest, setOpportunityManifest] = useState({} as RoverManifest)
+  const [spiritManifest, setSpiritManifest] = useState({} as RoverManifest)
+
+  useEffect(() => {
+    NASAApi.Manifest(Rovers.Curiosity).then((manifest) => {
+      setCuriosityManifest(manifest)
+    });
+
+    NASAApi.Manifest(Rovers.Opportunity).then((manifest) => {
+      setOpportunityManifest(manifest)
+    });
+
+    NASAApi.Manifest(Rovers.Spirit).then((manifest) => {
+      setSpiritManifest(manifest)
+    });
+  }, []);
 
   return (
-    <div className="App">
+    <div className="App is-unselectable">
       <Router>
         <NavBar></NavBar>
         <Switch>
+          <Route path="/curiosity">
+            <RoverGallery nasaApi={NASAApi} roverName={Rovers.Curiosity} manifest={curiosityManifest} />
+          </Route>
+          <Route path="/opportunity">
+            <RoverGallery nasaApi={NASAApi} roverName={Rovers.Opportunity} manifest={opportunityManifest} />
+          </Route>
+          <Route path="/spirit">
+            <RoverGallery nasaApi={NASAApi} roverName={Rovers.Spirit} manifest={spiritManifest} />
+          </Route>
           <Route path="/">
-            <RoverTileSelector></RoverTileSelector>
+            <RoverTileSelector curiosityManifest={curiosityManifest} opportunityManifest={opportunityManifest} spiritManifest={spiritManifest} />
           </Route>
         </Switch>
       </Router>
+      <label style={{position: "fixed", bottom: 2, right: 8}}>images and Api provided by <a href="https://api.nasa.gov/" target="_blank" rel="noreferrer">nasa.gov</a></label>
     </div>
   );
 }

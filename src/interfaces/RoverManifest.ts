@@ -8,5 +8,6 @@ export default interface RoverManifest {
   max_sol: number,
   max_date: string,
   total_photos: number,
-  photos: ManifestPhotos
+  photos: ManifestPhotos[],
+  meta: any
 }
