@@ -18,3 +18,21 @@
   to = "/"
   status = 200
   force = true 
+    
+[[redirects]]
+  from = "/Curiosity"
+  to = "/"
+  status = 200
+  force = true 
+
+[[redirects]]
+  from = "/Opportunity"
+  to = "/"
+  status = 200
+  force = true 
+
+[[redirects]]
+  from = "/Spirit"
+  to = "/"
+  status = 200
+  force = true 
