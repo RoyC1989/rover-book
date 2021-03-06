@@ -34,7 +34,7 @@ export default function RoverTile(props: RovertileProps) {
             <img style={{ borderRadius: "0.25rem" }} src={(props.roverPicture96p) ? props.roverPicture96p : "https://bulma.io/images/placeholders/96x96.png"} alt="Placeholder" />
           </div>
           <div className="media-content hide-overflow">
-            <p className="title has-text-centered has-text-primary-light">{props.name}</p>
+            <p className="title has-text-centered has-text-primary-light" style={{textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace:'nowrap'}}>{props.name}</p>
             <div className="level subtitle is-mobile">
               <div className="level-left has-text-primary-light">Mission</div>
               <div className={statusClassName}>{props.status}</div>

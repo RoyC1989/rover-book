@@ -1,0 +1,15 @@
+<svg width="500" height="500" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="svg_6" x1="0" y1="0" x2="0" y2="1" spreadMethod="pad">
+   <stop stop-color="#7f3f00" stop-opacity="0.99609" offset="0"/>
+   <stop stop-color="#ff7f00" stop-opacity="0.99609" offset="0.62891"/>
+   <stop stop-color="#ff7f00" stop-opacity="0.99609" offset="1"/>
+   <stop stop-color="0" stop-opacity="0" offset="NaN"/>
+  </linearGradient>
+ </defs>
+ <g>
+  <title>Layer 1</title>
+  <rect fill="url(#svg_6)" stroke="#000000" opacity="NaN" x="0" y="0" width="500" height="500" id="svg_1" rx="50" stroke-width="0" stroke-opacity="0"/>
+  <text stroke="#000000" transform="matrix(2.174607458528101,0,0,2.194849911229596,-499.04887128310656,-591.9336597325797) " font-style="normal" font-weight="normal" xml:space="preserve" text-anchor="start" font-family="'monospace'" font-size="250" id="svg_2" y="471.0156" x="260.47043" opacity="undefined" fill-opacity="null" stroke-opacity="0" stroke-dasharray="null" stroke-width="0" fill="#000000">R</text>
+ </g>
+</svg>

@@ -50,7 +50,7 @@ export default function SolRenderer(props: SolPhotoRendererProps) {
   return (
     <div id='SolPhotoRenderer' className='section'>
       <div className='container'>
-        <div className='level is-mobile is-hidden-touch is-family-code has-text-primary-light' style={{ position: 'sticky', top: 3, zIndex: 50 }}>
+        <div className='level is-mobile is-hidden-touch is-family-code has-text-primary-light' style={{ margin: '0px 100px', position: 'sticky', top: 3, zIndex: 50 }}>
           <div className='level-item has-text-centered is-2'>
             <div>
               <p className='heading'>Earth Date</p>

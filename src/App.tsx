@@ -18,6 +18,7 @@ function App() {
   const [curiosityManifest, setCuriosityManifest] = useState({name: 'Curiosity'} as RoverManifest)
   const [opportunityManifest, setOpportunityManifest] = useState({name: 'Opportunity'} as RoverManifest)
   const [spiritManifest, setSpiritManifest] = useState({name: 'Spirit'} as RoverManifest)
+  const [perseveranceManifest, setPerseveranceManifest] = useState({name: 'Perseverance'} as RoverManifest)
 
   useEffect(() => {
     NASAApi.Manifest(Rovers.Curiosity).then((manifest) => {
@@ -31,6 +32,10 @@ function App() {
     NASAApi.Manifest(Rovers.Spirit).then((manifest) => {
       setSpiritManifest(manifest)
     });
+    
+    NASAApi.Manifest(Rovers.Perserverance).then((manifest) => {
+      setPerseveranceManifest(manifest)
+    });
   }, []);
 
   return (
@@ -38,6 +43,9 @@ function App() {
       <Router>
         <NavBar></NavBar>
         <Switch>
+          <Route path="/perseverance">
+            <RoverGallery nasaApi={NASAApi} roverName={Rovers.Perserverance} manifest={perseveranceManifest} />
+          </Route>
           <Route path="/curiosity">
             <RoverGallery nasaApi={NASAApi} roverName={Rovers.Curiosity} manifest={curiosityManifest} />
           </Route>
@@ -48,7 +56,7 @@ function App() {
             <RoverGallery nasaApi={NASAApi} roverName={Rovers.Spirit} manifest={spiritManifest} />
           </Route>
           <Route path="/">
-            <RoverTileSelector curiosityManifest={curiosityManifest} opportunityManifest={opportunityManifest} spiritManifest={spiritManifest} />
+            <RoverTileSelector perseveranceManifest={perseveranceManifest} curiosityManifest={curiosityManifest} opportunityManifest={opportunityManifest} spiritManifest={spiritManifest} />
           </Route>
         </Switch>
       </Router>

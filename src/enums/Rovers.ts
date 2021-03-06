@@ -1,5 +1,6 @@
 export enum Rovers{
   Curiosity = "Curiosity",
   Opportunity = "Opportunity",
-  Spirit = "Spirit"
+  Spirit = "Spirit",
+  Perserverance = "Perseverance"
 }
