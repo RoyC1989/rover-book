@@ -5,29 +5,21 @@ import ManifestPhotos from '../../../interfaces/ManifestPhotos';
 import { Rovers } from '../../../enums/Rovers';
 import Photo from '../../../interfaces/Photo';
 import PhotoRenderer from '../PhotoRenderer/PhotoRenderer';
-import useIntersectObserver from '../../../hooks/useIntersectObserver';
 import API from '../../../interfaces/API';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faAngleUp, faAngleDown } from '@fortawesome/free-solid-svg-icons'
 
 interface SolPhotoRendererProps {
   manifestPhotos: ManifestPhotos,
   roverName: Rovers,
   nasaApi: API,
-  didReachEnd: Function
+  previousSol?: Function,
+  nextSol?: Function
 }
 
 export default function SolRenderer(props: SolPhotoRendererProps) {
   const [photos, setPhotos] = useState<Photo[]>();
   const [renderingPhotos, setRenderingPhotos] = useState<JSX.Element[]>();
-
-  const [toObserve, observer] = useIntersectObserver({root: null, rootMargin: '0px', threshold: [0.5]})
-
-  if (observer) {
-    if ((observer as IntersectionObserverEntry).isIntersecting){
-      if(props.didReachEnd !== undefined){
-        props.didReachEnd();
-      }
-    }
-  }
 
   useEffect(() => {
     if (props.manifestPhotos !== undefined && props.roverName) {
@@ -50,43 +42,35 @@ export default function SolRenderer(props: SolPhotoRendererProps) {
   return (
     <div id='SolPhotoRenderer' className='section'>
       <div className='container'>
-        <div className='level is-mobile is-hidden-touch is-family-code has-text-primary-light' style={{ position: 'sticky', top: 3, zIndex: 50 }}>
-          <div className='level-item has-text-centered is-2'>
-            <div>
-              <p className='heading'>Earth Date</p>
-              <p className='subtitle has-text-primary-light'>{props.manifestPhotos.earth_date}</p>
-            </div>
-          </div>
-          <div className='level-item has-text-centered is-8'>
-            <div>
-              <p className='heading'>Total Photos</p>
-              <p className='subtitle has-text-primary-light'>{props.manifestPhotos.total_photos}</p>
-            </div>
-          </div>
-          <div className='level-item has-text-centered is-2'>
-            <div>
-              <p className='heading'>Sol</p>
-              <p className='subtitle has-text-primary-light'>{props.manifestPhotos.sol}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className='level is-mobile is-hidden-desktop is-family-code has-text-primary-light' style={{ position: 'sticky', top: 3, zIndex: 50, right: "2px", pointerEvents: "none" }}>
+        <div className='level is-mobile is-family-code has-text-primary-light' style={{ position: 'sticky', top: 3, zIndex: 50, right: "2px"}}>
           <div className='level-left'></div>
           <div className='level-right'>
-            <div className='level-item has-text-centered is-2'>
-              <div>
+            <div className='level-item has-text-centered' style={{ width: 130 }}>
+              {props.previousSol ?
+                <button
+                  onClick={() => { if (props.previousSol) props.previousSol(); }}
+                  className='is-clickable front button is-dark'
+                  style={{ width: 40, height: 40, borderRadius: "50%" }}>
+                  <FontAwesomeIcon icon={faAngleUp} />
+                </button> : <div style={{ width: 40, height: 40, borderRadius: "50%" }}/>
+              }
+              <div style={{ width: 50 }}>
                 <p className='heading'>Sol</p>
                 <p className='subtitle has-text-primary-light'>{props.manifestPhotos.sol}</p>
               </div>
+              {props.nextSol ?
+                <button
+                  onClick={() => { if (props.nextSol) props.nextSol(); }}
+                  className='is-clickable front button is-dark'
+                  style={{ width: 40, height: 40, borderRadius: "50%" }}>
+                  <FontAwesomeIcon icon={faAngleDown} />
+                </button> : <div style={{ width: 40, height: 40, borderRadius: "50%" }}/>
+              }
             </div>
           </div>
         </div>
-
-        <div style={{ height: 52 }}></div>
         <div className='columns is-multiline is-mobile is-variable is-1'>
           {renderingPhotos}
-          <div ref={ toObserve as any } className='column is-3'></div>
         </div>
       </div>
     </div>

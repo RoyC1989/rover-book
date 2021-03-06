@@ -3,6 +3,8 @@ import RoverTile from './RoverTile/RoverTile';
 import RoverManifest from '../../interfaces/RoverManifest';
 import './RoverTileSelector.scss';
 
+import PerseveranceFoto from '../../resources/images/Perseverance.jpg';
+import PerseveranceFotoMini from '../../resources/images/PerseveranceMini.jpg';
 import CuriosityFoto from '../../resources/images/Curiosity.jpg';
 import CuriosityFotoMini from '../../resources/images/CuriosityMini.jpg';
 import OpportunityFoto from '../../resources/images/Opportunity.jpg';
@@ -13,15 +15,19 @@ import SpiritFotoMini from '../../resources/images/SpiritMini.jpg';
 interface RoverTileSelectorProps {
   curiosityManifest: RoverManifest,
   opportunityManifest: RoverManifest,
-  spiritManifest: RoverManifest
+  spiritManifest: RoverManifest,
+  perseveranceManifest: RoverManifest
 }
 
 export default function RoverTileSelector(prop: RoverTileSelectorProps) {
   return (
     <div id="roverSelection" className="section">
       <div className="is-hidden-desktop" style={{ height: 24 }}></div>
-      <div className="container">
-        <div className="columns is-desktop">
+      <div className="container is-widescreen">
+        <div className="columns is-multiline is-desktop">
+          <div className="column">
+            <RoverTile {...prop.perseveranceManifest} roverPicture960p={PerseveranceFoto} roverPicture96p={PerseveranceFotoMini}></RoverTile>
+          </div>
           <div className="column">
             <RoverTile {...prop.curiosityManifest} roverPicture960p={CuriosityFoto} roverPicture96p={CuriosityFotoMini}></RoverTile>
           </div>

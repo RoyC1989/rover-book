@@ -2,37 +2,7 @@
   functions = "src/netlify/functions"
   
 [[redirects]]
-  from = "/curiosity"
-  to = "/"
-  status = 200
-  force = true 
-
-[[redirects]]
-  from = "/opportunity"
-  to = "/"
-  status = 200
-  force = true 
-
-[[redirects]]
-  from = "/spirit"
-  to = "/"
-  status = 200
-  force = true 
-    
-[[redirects]]
-  from = "/Curiosity"
-  to = "/"
-  status = 200
-  force = true 
-
-[[redirects]]
-  from = "/Opportunity"
-  to = "/"
-  status = 200
-  force = true 
-
-[[redirects]]
-  from = "/Spirit"
-  to = "/"
+  from = "/*.html"
+  to = "/index.html"
   status = 200
   force = true 
