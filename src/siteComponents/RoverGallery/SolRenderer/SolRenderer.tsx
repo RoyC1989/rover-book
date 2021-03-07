@@ -22,10 +22,15 @@ export default function SolRenderer(props: SolPhotoRendererProps) {
   const [renderingPhotos, setRenderingPhotos] = useState<JSX.Element[]>();
 
   useEffect(() => {
-    if (props.manifestPhotos !== undefined && props.roverName) {
-      props.nasaApi.GetPhotosBySol(props.roverName, props.manifestPhotos.sol).then((response) => {
-        setPhotos(response.photos);
-      });
+    const timeout = setTimeout(() => {
+      if (props.manifestPhotos !== undefined && props.roverName) {
+        props.nasaApi.GetPhotosBySol(props.roverName, props.manifestPhotos.sol).then((response) => {
+          setPhotos(response.photos);
+        });
+      }
+    }, 350);
+    return () => {
+      clearTimeout(timeout);
     }
   }, [props.manifestPhotos, props.roverName, props.nasaApi]);
 
@@ -42,7 +47,7 @@ export default function SolRenderer(props: SolPhotoRendererProps) {
   return (
     <div id='SolPhotoRenderer' className='section'>
       <div className='container'>
-        <div className='level is-mobile is-family-code has-text-primary-light' style={{ position: 'sticky', top: 3, zIndex: 50, right: "2px"}}>
+        <div className='level is-mobile is-family-code has-text-primary-light' style={{ position: 'sticky', top: 3, zIndex: 50, right: "2px" }}>
           <div className='level-left'></div>
           <div className='level-right'>
             <div className='level-item has-text-centered' style={{ width: 130 }}>
@@ -52,9 +57,9 @@ export default function SolRenderer(props: SolPhotoRendererProps) {
                   className='is-clickable front button is-dark'
                   style={{ width: 40, height: 40, borderRadius: "50%" }}>
                   <FontAwesomeIcon icon={faAngleUp} />
-                </button> : <div style={{ width: 40, height: 40, borderRadius: "50%" }}/>
+                </button> : <div style={{ width: 40, height: 40, borderRadius: "50%" }} />
               }
-              <div style={{ width: 50 }}>
+              <div style={{ minWidth: 55 }}>
                 <p className='heading'>Sol</p>
                 <p className='subtitle has-text-primary-light'>{props.manifestPhotos.sol}</p>
               </div>
@@ -64,7 +69,7 @@ export default function SolRenderer(props: SolPhotoRendererProps) {
                   className='is-clickable front button is-dark'
                   style={{ width: 40, height: 40, borderRadius: "50%" }}>
                   <FontAwesomeIcon icon={faAngleDown} />
-                </button> : <div style={{ width: 40, height: 40, borderRadius: "50%" }}/>
+                </button> : <div style={{ width: 40, height: 40, borderRadius: "50%" }} />
               }
             </div>
           </div>
