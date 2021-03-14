@@ -25,17 +25,6 @@ html {
   backdrop-filter: blur(20px) brightness(30%);
 }
 
-@media (update: slow) {
-  .has-backdrop-blur{
-    backdrop-filter: blur(0px) brightness(20%);
-  }
-}
-@media (update: none) {
-  .has-backdrop-blur{
-    backdrop-filter: blur(0px) brightness(20%);
-  }
-}
-
 $navbar-background-color: "#00000000";
 
 @import "~bulma/bulma";

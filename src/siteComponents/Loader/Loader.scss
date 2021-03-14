@@ -1,5 +1,5 @@
 .Loader {
-    height: 60vh;
+    height: 15vh;
 }
 .LoaderContainer {
     position: absolute;
@@ -14,7 +14,7 @@
     height: 1.1vh;
     width: 1.1vh;
     border-radius: 2vh;
-    background-color: black;
+    background-color: white;
     animation: LoaderPropAnimation 1500ms infinite linear;
 }
 
