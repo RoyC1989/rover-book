@@ -30,9 +30,9 @@ export default function PhotoRenderer(props: PhotoRendererProps) {
     <figure id='PhotoRenderer' className='image column is-3 is-flex'>
       <img className='align-content justify-content' onClick={openModal} hidden={!urlLoaded} loading="lazy" onLoad={(event) => { onImageLoaded(event) }} src={props.srcImage} style={{ borderRadius: '0.25rem' }} alt='' />
       <Loader hidden={urlLoaded} />
-      <div className={modalClassName} style={{ zIndex: 1000 }}>
+      <div className={modalClassName} style={{ zIndex: 1000, position: 'fixed' }}>
         <div className="modal-background"></div>
-        <div className="modal-content smallest-Viewport-Square">
+        <div className="modal-content">
           <p className="image" style={{ borderRadius: '0.25rem'}}>
             <img src={props.srcImage} style={{ borderRadius: '0.25rem'}} alt="" />
           </p>

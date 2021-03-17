@@ -1,8 +1,20 @@
 [build]
   functions = "src/netlify/functions"
-  
+ 
 [[redirects]]
-  from = "/*.html"
-  to = "/index.html"
+  from = "/.netlify/functions/manifest"
+  to = "/.netlify/functions/manifest"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/.netlify/functions/photosBySol"
+  to = "/.netlify/functions/photosBySol"
   status = 200
   force = true 
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+  force = false 
