@@ -128,4 +128,5 @@ contract/             live feed contract tests (weekly CI job: nasa-feeds.yml)
 
 - Developed on a Raspberry Pi 4 (4 GB RAM, arm64). Avoid parallel heavy builds. See the workspace `CLAUDE.md` one level up, if present.
 - `node_modules` is about 175 MB. Vite builds in about 1 s and the full test run takes about 20 s on the Pi.
-- There are no image tools on the Pi. The WebP assets were made once with `sharp` from a throwaway folder in `scratch/`, which is not a project dependency.
+- There are no image tools on the Pi. The WebP assets, `og-image.jpg` and the PNG icons were made once with `sharp` from a throwaway folder in `scratch/`, which is not a project dependency.
+- **Icons:** `logo.svg` is the source. `apple-touch-icon.png` (180 px) has square corners because iOS rounds them itself. The manifest's PNGs (192 and 512 px) let Android offer to install the app; `icon-maskable-512.png` keeps the R inside the middle 80 % so launchers can crop it to any shape. Re-render them if the logo changes.
