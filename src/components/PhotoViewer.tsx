@@ -7,6 +7,10 @@ interface PhotoViewerProps {
   roverName: string;
   photos: Photo[];
   index: number;
+  /** More photos exist after the loaded ones; "next" on the last photo asks for them. */
+  hasMore: boolean;
+  /** True while the next page is loading. */
+  loadingMore: boolean;
   onIndexChange: (index: number) => void;
   onClose: () => void;
 }
@@ -16,13 +20,15 @@ export function PhotoViewer({
   roverName,
   photos,
   index,
+  hasMore,
+  loadingMore,
   onIndexChange,
   onClose,
 }: PhotoViewerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const photo = photos[index];
   const hasPrevious = index > 0;
-  const hasNext = index < photos.length - 1;
+  const hasNext = (index < photos.length - 1 || hasMore) && !loadingMore;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -97,6 +103,7 @@ export function PhotoViewer({
         className="icon-button viewer-next"
         onClick={() => onIndexChange(index + 1)}
         disabled={!hasNext}
+        aria-busy={loadingMore}
         aria-label="Next photo"
       >
         <ChevronRight />
