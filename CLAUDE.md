@@ -90,7 +90,7 @@ contract/             live feed contract tests (weekly CI job: nasa-feeds.yml)
 
 - `/`: rover tiles.
 - `/:roverId`: an active rover redirects to its latest sol; a retired rover shows its gallery.
-- `/:roverId/sol/:sol`: an out-of-range sol redirects to the latest. `?camera=<id>` filters by camera group; an unknown id means all cameras.
+- `/:roverId/sol/:sol`: an out-of-range sol redirects to the latest. `?camera=<id>` filters by camera group; an unknown id means all cameras. `?photo=<id>` opens that photo in the viewer (also on a retired rover's gallery).
 - Anything else: not found.
 
 **Previous/next sol:** the buttons and arrow keys jump to the nearest sol that has photos, using `SolPhotoSource.adjacentSolWithPhotos` (one `per_page=1` query sorted by sol, starting at sol ± 1). When sols are jumped over, the target page shows a "Skipped sols …" note; the range travels in the router's location `state`. If the lookup fails, navigation falls back to sol ± 1. Jump-to-sol goes to the exact sol, so it can still land on an empty one.
@@ -102,6 +102,8 @@ contract/             live feed contract tests (weekly CI job: nasa-feeds.yml)
 - **Driven:** from the rover location map (see Data sources).
 
 **Earth date of a sol:** the sol bar shows the Earth date of local noon on that sol, computed by `marsClock.ts` (no request). Each active rover's `solZero` (when sol 0 began) was calibrated from the feeds' `date_taken_mars` stamps; a photo can still be dated the Earth day before or after.
+
+**Photo viewer and URL:** the open photo is `?photo=<id>`, so the address bar always holds a shareable link and the viewer's Share button (share sheet, or copy) uses it. Opening a photo from the grid pushes a history entry, so the phone's back button closes the viewer; moving between photos replaces it. A link to a photo on a later page loads pages until it's found. Swiping left or right (one finger, ≥ 50 px, mostly sideways) moves between photos.
 
 **Keyboard:** the ← and → keys step through sols. While the photo viewer is open, they move between photos instead: the viewer listens in the capture phase and calls `preventDefault`, and the sol navigation ignores events whose default was prevented.
 

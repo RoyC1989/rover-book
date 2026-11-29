@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Photo, PhotoPage } from '../api/types';
 import { toError } from './useAsync';
 
@@ -29,6 +29,8 @@ export function usePagedPhotos(loadPage: LoadPage): PagedPhotos {
   const [attempt, setAttempt] = useState(0);
 
   const loaded = pages.length;
+  // Stable per page count, so callers can use it in effect dependencies.
+  const loadMore = useCallback(() => setWanted(loaded + 1), [loaded]);
   useEffect(() => {
     if (loaded >= wanted) return;
     const controller = new AbortController();
@@ -49,7 +51,7 @@ export function usePagedPhotos(loadPage: LoadPage): PagedPhotos {
     status: error ? 'error' : loaded < wanted ? 'loading' : 'ready',
     error,
     hasMore: pages.at(-1)?.hasMore ?? false,
-    loadMore: () => setWanted(loaded + 1),
+    loadMore,
     retry: () => {
       setError(null);
       setAttempt((n) => n + 1);

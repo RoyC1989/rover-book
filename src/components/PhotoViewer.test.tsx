@@ -119,4 +119,61 @@ describe('Photo viewer', () => {
     // Then
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
+
+  it('given a link to the second photo, when the sol opens, then the viewer shows it', async () => {
+    // Given
+    const page = aPhotoPage({
+      photos: [aPhoto({ id: 'a', camera: 'Navcam' }), aPhoto({ id: 'b', camera: 'Mastcam' })],
+    });
+    const source = aSolSource({ pages: { 0: page } });
+
+    // When
+    renderApp({ path: '/curiosity/sol/100?photo=b', rovers: [anActiveRover({ source })] });
+
+    // Then
+    const viewer = await screen.findByRole('dialog');
+    expect(within(viewer).getByText('Mastcam')).toBeInTheDocument();
+  });
+
+  it('given a link to a photo on the second page, when the sol opens, then the viewer shows it', async () => {
+    // Given
+    const pages = {
+      0: aPhotoPage({ photos: [aPhoto({ id: 'a', camera: 'Navcam' })], hasMore: true }),
+      1: aPhotoPage({ photos: [aPhoto({ id: 'b', camera: 'Mastcam' })] }),
+    };
+
+    // When
+    renderApp({
+      path: '/curiosity/sol/100?photo=b',
+      rovers: [anActiveRover({ source: aSolSource({ pages }) })],
+    });
+
+    // Then
+    const viewer = await screen.findByRole('dialog');
+    expect(within(viewer).getByText('Mastcam')).toBeInTheDocument();
+  });
+
+  it('given a viewer opened from a link, when close is clicked, then the viewer is gone', async () => {
+    // Given
+    renderApp({ path: '/curiosity/sol/100?photo=photo-1', rovers: [anActiveRover()] });
+    const viewer = await screen.findByRole('dialog');
+
+    // When
+    await userEvent.click(within(viewer).getByRole('button', { name: 'Close' }));
+
+    // Then
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('given a browser without a share sheet, when share is clicked, then the link is copied', async () => {
+    // Given
+    const user = userEvent.setup(); // provides a fake clipboard
+    const viewer = await openFirstPhotoOfTwo();
+
+    // When
+    await user.click(within(viewer).getByRole('button', { name: 'Share' }));
+
+    // Then
+    expect(await within(viewer).findByRole('button', { name: 'Link copied' })).toBeInTheDocument();
+  });
 });
