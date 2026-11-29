@@ -115,6 +115,26 @@ function ActiveRoverGallery({ rover, solParam }: { rover: ActiveRover; solParam?
         roverName={rover.name}
         loadPage={(page, signal) => rover.source.photosOnSol(sol, page, signal)}
         emptyMessage={`No photos were sent back on sol ${sol}.`}
+        emptyActions={
+          <>
+            <button
+              type="button"
+              className="button"
+              onClick={() => step('previous')}
+              disabled={stepping || sol === 0}
+            >
+              Previous sol with photos
+            </button>
+            <button
+              type="button"
+              className="button"
+              onClick={() => step('next')}
+              disabled={stepping || sol === latestSol}
+            >
+              Next sol with photos
+            </button>
+          </>
+        }
       />
     </>
   );

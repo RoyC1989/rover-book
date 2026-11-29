@@ -378,6 +378,14 @@ img {
   font-size: 0.9rem;
 }
 
+.status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
 /* Photo viewer */
 .viewer {
   width: 100vw;
