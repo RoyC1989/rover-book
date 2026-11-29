@@ -74,6 +74,7 @@ src/
     perseverance.ts   rss/api raw_images feed
     imageLibrary.ts   images-api.nasa.gov search (pages are 1-based there, 0-based in the app)
     traverse.ts       distance driven, from NASA's rover location map (MMGIS waypoints)
+    cachedSolSource.ts  decorator: remembers sol pages and nearest-sol lookups for 10 min
     __fixtures__/     trimmed real responses for the adapter tests
   hooks/
     useAsync.ts       load once per mount with abort and retry. Reload by remounting with a new `key`.
@@ -94,6 +95,8 @@ contract/             live feed contract tests (weekly CI job: nasa-feeds.yml)
 - Anything else: not found.
 
 **Previous/next sol:** the buttons and arrow keys jump to the nearest sol that has photos, using `SolPhotoSource.adjacentSolWithPhotos` (one `per_page=1` query sorted by sol, starting at sol ± 1). When sols are jumped over, the target page shows a "Skipped sols …" note; the range travels in the router's location `state`. If the lookup fails, navigation falls back to sol ± 1. Jump-to-sol goes to the exact sol, so it can still land on an empty one.
+
+**Caching and prefetch:** `createRovers` wraps each active rover's source in `cachedSolSource` (failed requests aren't kept; `latest()` isn't cached). 1.5 s after a sol opens, the gallery looks up the previous and next sol with photos and fetches their first page (JSON only, not images), so the arrows are usually instant. That's up to four small extra requests per sol viewed.
 
 **Mission status (`LiveFacts`, on the tiles and each active rover page):**
 

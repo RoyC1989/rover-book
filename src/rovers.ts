@@ -1,3 +1,4 @@
+import { cachedSolSource } from './api/cachedSolSource';
 import { createCuriositySource } from './api/curiosity';
 import { createImageLibrarySource } from './api/imageLibrary';
 import { createPerseveranceSource } from './api/perseverance';
@@ -48,7 +49,7 @@ export function createRovers(fetchJson: FetchJson): Rover[] {
       landed: '2021-02-18',
       solZero: '2021-02-18T04:24:17Z',
       image: perseveranceImage,
-      source: createPerseveranceSource(fetchJson),
+      source: cachedSolSource(createPerseveranceSource(fetchJson)),
       traverse: createTraverseSource(
         fetchJson,
         `${MAPS}/M20/Layers/json/M20_waypoints_current.json`,
@@ -62,7 +63,7 @@ export function createRovers(fetchJson: FetchJson): Rover[] {
       landed: '2012-08-06',
       solZero: '2012-08-05T13:50:00Z',
       image: curiosityImage,
-      source: createCuriositySource(fetchJson),
+      source: cachedSolSource(createCuriositySource(fetchJson)),
       traverse: createTraverseSource(
         fetchJson,
         `${MAPS}/MSL/Layers/json/MSL_waypoints_current.json`,
