@@ -87,7 +87,11 @@ describe('Curiosity source, nearest sol with photos', () => {
 
     // Then
     const params = new URL(fetchJson.urls[0]!).searchParams;
-    expect([params.get('order'), params.get('condition_2')]).toEqual(['sol asc', '3991:sol:gte']);
+    expect([params.get('order'), params.get('condition_2'), params.get('condition_3')]).toEqual([
+      'sol asc',
+      '3991:sol:gte',
+      '1000000:sol:lte',
+    ]);
   });
 
   it('given a feed answer, when the nearest sol is requested, then the sol of the first item is returned', async () => {

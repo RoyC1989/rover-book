@@ -85,7 +85,11 @@ describe('Perseverance source, nearest sol with photos', () => {
 
     // Then
     const params = new URL(fetchJson.urls[0]!).searchParams;
-    expect([params.get('order'), params.get('condition_2')]).toEqual(['sol desc', '1004:sol:lte']);
+    expect([params.get('order'), params.get('condition_2'), params.get('condition_3')]).toEqual([
+      'sol desc',
+      '0:sol:gte',
+      '1004:sol:lte',
+    ]);
   });
 
   it('given no sol with photos in that direction, when the nearest sol is requested, then there is none', async () => {

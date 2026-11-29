@@ -44,6 +44,15 @@ describe.each([
     // Then
     expect(sol).toBe(knownSol);
   });
+
+  // Regression: the Perseverance feed ignored a lone "sol <= x" filter and returned the newest sol.
+  it('given a sol known to have photos, when searching back from the sol after, then that sol is found', async () => {
+    // When
+    const sol = await source.adjacentSolWithPhotos(knownSol + 1, 'previous');
+
+    // Then
+    expect(sol).toBe(knownSol);
+  });
 });
 
 describe('NASA Image Library live search', () => {

@@ -97,6 +97,7 @@ contract/             live feed contract tests (weekly CI job: nasa-feeds.yml)
 
 - **Perseverance:** `https://mars.nasa.gov/rss/api/?feed=raw_images&category=mars2020&feedtype=json`, filtered by sol with `condition_2=<sol>:sol:gte&condition_3=<sol>:sol:lte`.
 - **Curiosity:** `https://mars.nasa.gov/api/v1/raw_image_items/?condition_1=msl:mission`, with the same sol conditions. There's one image size per item; items with `is_thumbnail` are dropped. The `extended=sample_type::full` filter returns nothing on this feed, so don't use it.
+- **Feed quirk: always send both sol bounds** (`condition_2=<a>:sol:gte&condition_3=<b>:sol:lte`). The Perseverance feed silently ignores a lone `lte` condition, and `gt`/`lt` entirely, and then returns the newest photos. That made "previous sol" jump to the latest sol (fixed 2026-11-29; there's a contract test for it).
 - **Spirit and Opportunity:** `https://images-api.nasa.gov/search?q=<rover> rover&media_type=image`.
 - **Caveats:** the two raw feeds are unofficial. They need no key, send CORS `*`, have no published rate limit, and are cached by CloudFront for 60 to 120 s. Keep all NASA-specific knowledge inside the adapters.
 - **If the weekly contract job fails:** re-fetch a sample response, update the adapter and the fixture in `src/api/__fixtures__/`, and keep the tests green.
