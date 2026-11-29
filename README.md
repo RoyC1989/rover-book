@@ -4,7 +4,7 @@ Browse the latest raw photos from NASA's Mars rovers, one sol (Mars day) at a ti
 
 **Live site:** https://royc1989.github.io/rover-book/
 
-- **Perseverance and Curiosity:** raw images straight from the rovers. Step through the sols, jump to any sol, or open a photo for the full-size view.
+- **Perseverance and Curiosity:** raw images straight from the rovers. Step through the sols, jump to any sol, filter by camera, or open a photo for the full-size view.
 - **Spirit and Opportunity:** their missions have ended, so they show highlights from the NASA Image and Video Library.
 
 ## Running it locally

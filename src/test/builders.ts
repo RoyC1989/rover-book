@@ -1,4 +1,11 @@
-import type { CuratedPhotoSource, FetchJson, Photo, PhotoPage, SolPhotoSource } from '../api/types';
+import type {
+  CameraGroup,
+  CuratedPhotoSource,
+  FetchJson,
+  Photo,
+  PhotoPage,
+  SolPhotoSource,
+} from '../api/types';
 import type { ActiveRover, RetiredRover } from '../rovers';
 
 export function aPhoto(overrides: Partial<Photo> = {}): Photo {
@@ -24,6 +31,7 @@ export function aPhotoPage(overrides: Partial<PhotoPage> = {}): PhotoPage {
 /**
  * A SolPhotoSource whose answers are set per test.
  * `emptySols` are the sols without photos that previous/next should skip.
+ * With a camera filter, a page keeps only the photos whose `camera` is that group's label.
  */
 export function aSolSource(
   overrides: Partial<{
@@ -31,10 +39,21 @@ export function aSolSource(
     pages: Record<number, PhotoPage>;
     emptySols: number[];
     error: Error;
+    cameras: CameraGroup[];
   }> = {},
 ): SolPhotoSource {
-  const { latestSol = 100, pages = { 0: aPhotoPage() }, emptySols = [], error } = overrides;
+  const {
+    latestSol = 100,
+    pages = { 0: aPhotoPage() },
+    emptySols = [],
+    error,
+    cameras = [
+      { id: 'navcam', label: 'Navcam' },
+      { id: 'mastcam', label: 'Mastcam' },
+    ],
+  } = overrides;
   return {
+    cameras,
     adjacentSolWithPhotos: async (sol, direction) => {
       if (error) throw error;
       const stepBy = direction === 'next' ? 1 : -1;
@@ -46,9 +65,13 @@ export function aSolSource(
       if (error) throw error;
       return latestSol;
     },
-    photosOnSol: async (_sol, page) => {
+    photosOnSol: async (_sol, page, _signal, cameraId) => {
       if (error) throw error;
-      return pages[page] ?? aPhotoPage({ photos: [] });
+      const result = pages[page] ?? aPhotoPage({ photos: [] });
+      const label = cameras.find(({ id }) => id === cameraId)?.label;
+      return label
+        ? { ...result, photos: result.photos.filter((photo) => photo.camera === label) }
+        : result;
     },
   };
 }

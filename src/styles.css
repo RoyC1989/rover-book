@@ -152,14 +152,54 @@ img {
   font-size: 1.25rem;
 }
 
-.button:hover,
+.button:hover:not(:disabled),
 .icon-button:hover:not(:disabled) {
   background: rgb(255 140 42 / 0.25);
 }
 
+.button:disabled,
 .icon-button:disabled {
   opacity: 0.35;
   cursor: default;
+}
+
+/* Camera filter: one scrolling row on phones, wrapped on wider screens */
+.camera-filter {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: var(--gap);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chip {
+  flex: none;
+  padding: 0.3rem 0.85rem;
+  font-size: 0.85rem;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+  background: var(--glass-strong);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transition: background-color 0.15s;
+}
+
+.chip:hover {
+  background: rgb(255 140 42 / 0.25);
+}
+
+.chip[aria-current='true'] {
+  color: #1a0d02;
+  font-weight: 600;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+@media (min-width: 48rem) {
+  .camera-filter {
+    flex-wrap: wrap;
+  }
 }
 
 /* Rover tiles (home page) */
