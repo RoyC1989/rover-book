@@ -110,6 +110,8 @@ contract/             live feed contract tests (weekly CI job: nasa-feeds.yml)
 
 **Keyboard:** the ← and → keys step through sols. While the photo viewer is open, they move between photos instead: the viewer listens in the capture phase and calls `preventDefault`, and the sol navigation ignores events whose default was prevented.
 
+**Link previews:** `index.html` has Open Graph tags and `public/og-image.jpg` (1200×630, made once with `sharp` in `scratch/`). Crawlers don't run JavaScript, so every page shares the same card, and the absolute site URL is hard-coded there. Limitation: GitHub Pages serves deep links (`/rover-book/<rover>/sol/…`) from `404.html` with HTTP status 404, and some crawlers (Facebook/WhatsApp) skip previews for non-200 pages. Only the home URL is sure to get a preview.
+
 ## Data sources (risk R1 in the plan)
 
 - **Perseverance:** `https://mars.nasa.gov/rss/api/?feed=raw_images&category=mars2020&feedtype=json`, filtered by sol with `condition_2=<sol>:sol:gte&condition_3=<sol>:sol:lte`.
