@@ -1,0 +1,38 @@
+{
+  "items": [
+    {
+      "id": 1272843,
+      "imageid": "4000MR1049800342000073C00_DXXX",
+      "sol": 4000,
+      "instrument": "MAST_RIGHT",
+      "url": "https://mars.nasa.gov/msl-raw-images/msss/04000/mcam/4000MR1049800342000073C00_DXXX.jpg",
+      "https_url": "https://mars.nasa.gov/msl-raw-images/msss/04000/mcam/4000MR1049800342000073C00_DXXX.jpg",
+      "is_thumbnail": false,
+      "title": "Sol 4000: Mast Camera (Mastcam)",
+      "date_taken": "2023-11-07T01:27:04.000Z",
+      "image_credit": "NASA/JPL-Caltech/MSSS",
+      "extended": {
+        "sample_type": "full"
+      }
+    },
+    {
+      "id": 1272769,
+      "imageid": "4000MR1049830022000079I01_DXXX",
+      "sol": 4000,
+      "instrument": "MAST_RIGHT",
+      "url": "https://mars.nasa.gov/msl-raw-images/msss/04000/mcam/4000MR1049830022000079I01_DXXX.jpg",
+      "https_url": "https://mars.nasa.gov/msl-raw-images/msss/04000/mcam/4000MR1049830022000079I01_DXXX.jpg",
+      "is_thumbnail": true,
+      "title": "Sol 4000: Mast Camera (Mastcam)",
+      "date_taken": "2023-11-07T05:11:38.000Z",
+      "image_credit": "NASA/JPL-Caltech/MSSS",
+      "extended": {
+        "sample_type": "thumbnail"
+      }
+    }
+  ],
+  "more": true,
+  "total": 614,
+  "page": 0,
+  "per_page": 100
+}

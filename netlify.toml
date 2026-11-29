@@ -1,8 +1,0 @@
-[build]
-  functions = "src/netlify/functions"
-  
-[[redirects]]
-  from = "/*.html"
-  to = "/index.html"
-  status = 200
-  force = true 

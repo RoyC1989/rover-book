@@ -1,0 +1,61 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { aPhoto, aPhotoPage, aSolSource, anActiveRover } from '../test/builders';
+import { renderApp } from '../test/renderApp';
+
+async function openFirstPhotoOfTwo() {
+  const page = aPhotoPage({
+    photos: [aPhoto({ id: 'a', camera: 'Navcam' }), aPhoto({ id: 'b', camera: 'Mastcam' })],
+  });
+  // latestSol 200, so the sol navigation could step forward if it (wrongly) saw the arrow keys
+  const source = aSolSource({ latestSol: 200, pages: { 0: page } });
+  renderApp({ path: '/curiosity/sol/100', rovers: [anActiveRover({ source })] });
+  const [first] = await screen.findAllByRole('button', { name: /^Open / });
+  await userEvent.click(first!);
+  return screen.getByRole('dialog');
+}
+
+describe('Photo viewer', () => {
+  it('given a sol with photos, when a photo is clicked, then the viewer shows its camera', async () => {
+    // Given / When
+    const viewer = await openFirstPhotoOfTwo();
+
+    // Then
+    expect(within(viewer).getByText('Navcam')).toBeInTheDocument();
+  });
+
+  it('given the viewer is open, when the right arrow key is pressed, then the next photo is shown', async () => {
+    // Given
+    const viewer = await openFirstPhotoOfTwo();
+
+    // When
+    await userEvent.keyboard('{ArrowRight}');
+
+    // Then
+    expect(within(viewer).getByText('Mastcam')).toBeInTheDocument();
+  });
+
+  it('given the viewer is open, when the right arrow key is pressed, then the sol stays the same', async () => {
+    // Given
+    await openFirstPhotoOfTwo();
+
+    // When
+    await userEvent.keyboard('{ArrowRight}');
+
+    // Then
+    const navigator = screen.getByRole('navigation', { name: 'Sol navigation', hidden: true });
+    expect(within(navigator).getByText('100')).toBeInTheDocument();
+  });
+
+  it('given the viewer is open, when close is clicked, then the viewer is gone', async () => {
+    // Given
+    const viewer = await openFirstPhotoOfTwo();
+
+    // When
+    await userEvent.click(within(viewer).getByRole('button', { name: 'Close' }));
+
+    // Then
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
