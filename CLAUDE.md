@@ -36,7 +36,9 @@ A static single-page web app for browsing NASA's Mars rover photos, one sol (Mar
 
 ## Commands
 
-Node 26 (see `.nvmrc`). Install with `npm ci`.
+Node 26 (see `.nvmrc`), TypeScript 7. Install with `npm ci`.
+
+**Lint:** Oxlint replaced ESLint on 2026-11-29. typescript-eslint pinned TypeScript to `<6.1`, and Oxlint has no TypeScript dependency. It's also a single fast native binary, which suits the Pi. Rules: correctness and suspicious categories plus the react, jsx-a11y and vitest plugins. Disable a rule inline only with a comment saying why.
 
 | Command                                   | Purpose                                                                   |
 | ----------------------------------------- | ------------------------------------------------------------------------- |
@@ -44,7 +46,7 @@ Node 26 (see `.nvmrc`). Install with `npm ci`.
 | `npm test`                                | Unit and component tests (Vitest + jsdom). About 20 s on the Pi.          |
 | `npm run test:contract`                   | Live NASA feed checks (network)                                           |
 | `npm run typecheck`                       | `tsc -b`                                                                  |
-| `npm run lint`                            | ESLint (flat config)                                                      |
+| `npm run lint`                            | Oxlint (`.oxlintrc.json`; warnings fail the run)                          |
 | `npm run format` / `npm run format:check` | Prettier                                                                  |
 | `npm run build`                           | Builds `dist/`, plus a `404.html` copy so deep links work on GitHub Pages |
 
@@ -80,6 +82,8 @@ contract/             live feed contract tests (weekly CI job: nasa-feeds.yml)
 - `/:roverId`: an active rover redirects to its latest sol; a retired rover shows its gallery.
 - `/:roverId/sol/:sol`: an out-of-range sol redirects to the latest.
 - Anything else: not found.
+
+**Previous/next sol:** the buttons and arrow keys jump to the nearest sol that has photos, using `SolPhotoSource.adjacentSolWithPhotos` (one `per_page=1` query sorted by sol, starting at sol ± 1). When sols are jumped over, the target page shows a "Skipped sols …" note; the range travels in the router's location `state`. If the lookup fails, navigation falls back to sol ± 1. Jump-to-sol goes to the exact sol, so it can still land on an empty one.
 
 **Keyboard:** the ← and → keys step through sols. While the photo viewer is open, they move between photos instead: the viewer listens in the capture phase and calls `preventDefault`, and the sol navigation ignores events whose default was prevented.
 

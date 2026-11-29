@@ -36,6 +36,14 @@ describe.each([
     // Then
     expectUsablePhoto(page.photos[0]);
   });
+
+  it('given a sol known to have photos, when searching forward from the sol before, then that sol is found', async () => {
+    // When
+    const sol = await source.adjacentSolWithPhotos(knownSol - 1, 'next');
+
+    // Then
+    expect(sol).toBe(knownSol);
+  });
 });
 
 describe('NASA Image Library live search', () => {

@@ -1,10 +1,13 @@
-import { useCallback } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router';
+import { useCallback, useState } from 'react';
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
+import type { SolDirection } from '../api/types';
 import type { ActiveRover, RetiredRover, Rover } from '../rovers';
 import { formatDate } from '../format';
 import { useAsync } from '../hooks/useAsync';
 import { NotFound } from './NotFound';
 import { PhotoFeed } from './PhotoFeed';
+import { skippedSols, type SkippedSols } from '../skippedSols';
+import { SkippedSolsNote } from './SkippedSolsNote';
 import { SolNavigator } from './SolNavigator';
 import { StatusMessage } from './StatusMessage';
 
@@ -33,10 +36,34 @@ function RoverHeading({ rover, detail }: { rover: Rover; detail: string }) {
 
 function ActiveRoverGallery({ rover, solParam }: { rover: ActiveRover; solParam?: string }) {
   const navigate = useNavigate();
+  const skipped = (useLocation().state as { skipped?: SkippedSols } | null)?.skipped;
   const latest = useAsync((signal) => rover.source.latestSol(signal));
+  const [stepping, setStepping] = useState(false);
+
   const goToSol = useCallback(
-    (sol: number) => navigate(`/${rover.id}/sol/${sol}`),
+    (sol: number, from?: number) =>
+      navigate(`/${rover.id}/sol/${sol}`, {
+        state: from === undefined ? null : { skipped: skippedSols(from, sol) },
+      }),
     [navigate, rover.id],
+  );
+
+  const currentSol = solParam === undefined ? null : Number(solParam);
+  const step = useCallback(
+    async (direction: SolDirection) => {
+      if (currentSol === null) return;
+      setStepping(true);
+      let target: number | null;
+      try {
+        target = await rover.source.adjacentSolWithPhotos(currentSol, direction);
+      } catch {
+        // If the lookup fails, fall back to plain ±1 so navigation keeps working.
+        target = direction === 'next' ? currentSol + 1 : currentSol - 1;
+      }
+      setStepping(false);
+      if (target !== null) goToSol(target, currentSol);
+    },
+    [currentSol, rover.source, goToSol],
   );
 
   const heading = (
@@ -75,7 +102,14 @@ function ActiveRoverGallery({ rover, solParam }: { rover: ActiveRover; solParam?
     <>
       <title>{`${rover.name}, sol ${sol} · RoverBook`}</title>
       {heading}
-      <SolNavigator sol={sol} latestSol={latestSol} onSolChange={goToSol} />
+      <SolNavigator
+        sol={sol}
+        latestSol={latestSol}
+        busy={stepping}
+        onStep={step}
+        onSolChange={goToSol}
+      />
+      {skipped && <SkippedSolsNote skipped={skipped} />}
       <PhotoFeed
         key={sol}
         roverName={rover.name}

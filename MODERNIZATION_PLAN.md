@@ -9,14 +9,15 @@ This file tracks progress: tick off a step when its pull request is merged.
 - **Deviations from the plan below:**
   - **Node 26 instead of 24:** the owner installed Node 26, the current LTS line.
   - **Steps 1–6 landed as one rewrite PR:** v1's data layer was dead and most of its UI was replaced, so keeping a working app between those steps would have meant porting code only to delete it. Step 7 (deploy and docs) is in the same PR because the deploy workflow and the README describe the new code.
-  - **TypeScript 6.0, not 7:** typescript-eslint doesn't support TS 7 yet (it peers on `<6.1`). Upgrade once it does.
+  - **TypeScript 6.0 at first:** typescript-eslint didn't support TS 7 (it peers on `<6.1`). Resolved the same day by replacing ESLint with Oxlint and upgrading to TypeScript 7.
   - **Fonts and icons:** system font stacks instead of self-hosted Nunito, and inline SVG icons instead of Font Awesome (KISS: no font or icon dependencies).
   - **Curiosity thumbnails:** the feed has a single image size, so the grid lazy-loads the full JPEG. Perseverance uses its 320 px rendition.
 
 ## Follow-ups
 
-- [ ] Test the photo viewer and `100dvh` layout on a real iPhone (lessons from the v1 iOS branch, step 6).
-- [ ] When typescript-eslint supports TypeScript 7, upgrade TypeScript.
+- [x] Upgrade to TypeScript 7 (done 2026-11-29: ESLint swapped for Oxlint, which doesn't depend on TypeScript).
+- [x] Tested on an iPhone by the owner (2026-11-29): looks good.
+- [x] Previous/next skip sols without photos and say which sols were skipped (2026-11-29).
 - [ ] If Curiosity galleries feel slow on mobile, consider showing fewer photos per page.
 
 ## Current state
@@ -123,7 +124,7 @@ Each step is its own branch and pull request, and the app builds and runs at the
   - Set up Vitest with Testing Library and delete the broken CRA test.
   - Adapter tests against saved fixture JSON, one test per mapping rule.
   - Component tests for the gallery states: loading, empty, error, photos.
-  - Add ESLint 9 (flat config) and Prettier.
+  - Add ESLint 9 (flat config) and Prettier. Later replaced by Oxlint, see the Follow-ups.
   - Add a GitHub Actions workflow that runs typecheck, lint, test and build on every pull request.
   - Add a scheduled weekly workflow that checks the live feeds still match the fixtures (R1).
 - [x] **Step 6: Small UI face lift**

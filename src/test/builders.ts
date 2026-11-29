@@ -21,12 +21,27 @@ export function aPhotoPage(overrides: Partial<PhotoPage> = {}): PhotoPage {
   return { photos: [aPhoto()], hasMore: false, ...overrides };
 }
 
-/** A SolPhotoSource whose answers are set per test. */
+/**
+ * A SolPhotoSource whose answers are set per test.
+ * `emptySols` are the sols without photos that previous/next should skip.
+ */
 export function aSolSource(
-  overrides: Partial<{ latestSol: number; pages: Record<number, PhotoPage>; error: Error }> = {},
+  overrides: Partial<{
+    latestSol: number;
+    pages: Record<number, PhotoPage>;
+    emptySols: number[];
+    error: Error;
+  }> = {},
 ): SolPhotoSource {
-  const { latestSol = 100, pages = { 0: aPhotoPage() }, error } = overrides;
+  const { latestSol = 100, pages = { 0: aPhotoPage() }, emptySols = [], error } = overrides;
   return {
+    adjacentSolWithPhotos: async (sol, direction) => {
+      if (error) throw error;
+      const stepBy = direction === 'next' ? 1 : -1;
+      let candidate = sol + stepBy;
+      while (emptySols.includes(candidate)) candidate += stepBy;
+      return candidate >= 0 && candidate <= latestSol ? candidate : null;
+    },
     latestSol: async () => {
       if (error) throw error;
       return latestSol;

@@ -75,3 +75,40 @@ describe('Curiosity source', () => {
     await expect(loading).rejects.toThrow('Unexpected NASA feed format');
   });
 });
+
+describe('Curiosity source, nearest sol with photos', () => {
+  it('given the next direction, when the nearest sol is requested, then the search starts one sol later', async () => {
+    // Given
+    const fetchJson = aFetchJsonReturning(fixture);
+    const source = createCuriositySource(fetchJson);
+
+    // When
+    await source.adjacentSolWithPhotos(3990, 'next');
+
+    // Then
+    const params = new URL(fetchJson.urls[0]!).searchParams;
+    expect([params.get('order'), params.get('condition_2')]).toEqual(['sol asc', '3991:sol:gte']);
+  });
+
+  it('given a feed answer, when the nearest sol is requested, then the sol of the first item is returned', async () => {
+    // Given
+    const source = createCuriositySource(aFetchJsonReturning(fixture));
+
+    // When
+    const sol = await source.adjacentSolWithPhotos(3990, 'next');
+
+    // Then
+    expect(sol).toBe(4000);
+  });
+
+  it('given sol 0, when the previous sol is requested, then there is none', async () => {
+    // Given
+    const source = createCuriositySource(aFetchJsonReturning(fixture));
+
+    // When
+    const sol = await source.adjacentSolWithPhotos(0, 'previous');
+
+    // Then
+    expect(sol).toBeNull();
+  });
+});

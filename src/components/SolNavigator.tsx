@@ -1,33 +1,37 @@
 import { useEffect, useState } from 'react';
+import type { SolDirection } from '../api/types';
 import { ChevronLeft, ChevronRight } from './Icons';
 
 interface SolNavigatorProps {
   sol: number;
   latestSol: number;
+  /** True while the previous/next sol with photos is being looked up. */
+  busy: boolean;
+  onStep: (direction: SolDirection) => void;
   onSolChange: (sol: number) => void;
 }
 
-/** Previous / next / jump-to-sol controls. ← and → also step through sols. */
-export function SolNavigator({ sol, latestSol, onSolChange }: SolNavigatorProps) {
-  const hasPrevious = sol > 0;
-  const hasNext = sol < latestSol;
+/** Previous / next (to the nearest sol with photos) and jump-to-sol. ← and → also step. */
+export function SolNavigator({ sol, latestSol, busy, onStep, onSolChange }: SolNavigatorProps) {
+  const hasPrevious = sol > 0 && !busy;
+  const hasNext = sol < latestSol && !busy;
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.defaultPrevented || isTyping(event.target)) return;
-      if (event.key === 'ArrowLeft' && hasPrevious) onSolChange(sol - 1);
-      if (event.key === 'ArrowRight' && hasNext) onSolChange(sol + 1);
+      if (event.key === 'ArrowLeft' && hasPrevious) onStep('previous');
+      if (event.key === 'ArrowRight' && hasNext) onStep('next');
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [sol, hasPrevious, hasNext, onSolChange]);
+  }, [hasPrevious, hasNext, onStep]);
 
   return (
     <nav className="sol-navigator glass" aria-label="Sol navigation">
       <button
         type="button"
         className="icon-button"
-        onClick={() => onSolChange(sol - 1)}
+        onClick={() => onStep('previous')}
         disabled={!hasPrevious}
         aria-label="Previous sol"
       >
@@ -40,7 +44,7 @@ export function SolNavigator({ sol, latestSol, onSolChange }: SolNavigatorProps)
       <button
         type="button"
         className="icon-button"
-        onClick={() => onSolChange(sol + 1)}
+        onClick={() => onStep('next')}
         disabled={!hasNext}
         aria-label="Next sol"
       >
@@ -51,7 +55,10 @@ export function SolNavigator({ sol, latestSol, onSolChange }: SolNavigatorProps)
   );
 }
 
-function JumpToSol({ latestSol, onSolChange }: Omit<SolNavigatorProps, 'sol'>) {
+function JumpToSol({
+  latestSol,
+  onSolChange,
+}: Pick<SolNavigatorProps, 'latestSol' | 'onSolChange'>) {
   const [value, setValue] = useState('');
   return (
     <form

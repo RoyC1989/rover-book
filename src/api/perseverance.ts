@@ -1,4 +1,4 @@
-import { arrayField, cameraFromTitle, toUtcIso } from './mapping';
+import { adjacentSolQuery, arrayField, cameraFromTitle, toUtcIso } from './mapping';
 import { FeedError } from './http';
 import type { FetchJson, Photo, PhotoPage, SolPhotoSource } from './types';
 
@@ -66,6 +66,16 @@ export function createPerseveranceSource(fetchJson: FetchJson): SolPhotoSource {
         photos: images.map(toPhoto),
         hasMore: (page + 1) * PERSEVERANCE_PAGE_SIZE < total,
       };
+    },
+
+    async adjacentSolWithPhotos(sol, direction, signal) {
+      if (direction === 'previous' && sol <= 0) return null;
+      const body = await fetchJson(
+        url({ num: '1', page: '0', ...adjacentSolQuery(sol, direction) }),
+        signal,
+      );
+      const nearest = arrayField(body, 'images')[0] as PerseveranceImage | undefined;
+      return nearest?.sol ?? null;
     },
   };
 }

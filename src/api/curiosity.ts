@@ -1,4 +1,4 @@
-import { arrayField, cameraFromTitle, toUtcIso } from './mapping';
+import { adjacentSolQuery, arrayField, cameraFromTitle, toUtcIso } from './mapping';
 import { FeedError } from './http';
 import type { FetchJson, Photo, PhotoPage, SolPhotoSource } from './types';
 
@@ -62,6 +62,16 @@ export function createCuriositySource(fetchJson: FetchJson): SolPhotoSource {
         photos: items.filter((item) => !item.is_thumbnail).map(toPhoto),
         hasMore: (body as { more?: boolean }).more === true,
       };
+    },
+
+    async adjacentSolWithPhotos(sol, direction, signal) {
+      if (direction === 'previous' && sol <= 0) return null;
+      const body = await fetchJson(
+        url({ per_page: '1', page: '0', ...adjacentSolQuery(sol, direction) }),
+        signal,
+      );
+      const nearest = arrayField(body, 'items')[0] as CuriosityItem | undefined;
+      return nearest?.sol ?? null;
     },
   };
 }
