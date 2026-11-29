@@ -3,6 +3,13 @@ import fixture from './__fixtures__/image-library.json';
 import { createImageLibrarySource } from './imageLibrary';
 import { aFetchJsonReturning } from '../test/builders';
 
+/** The fixture's first result with another title. */
+function aResultTitled(title: string) {
+  const [item] = fixture.collection.items;
+  const retitled = { ...item!, data: [{ ...item!.data[0]!, title }] };
+  return { collection: { ...fixture.collection, items: [retitled] } };
+}
+
 describe('NASA Image Library source', () => {
   it('given a search result, when it is mapped, then the viewer uses the medium rendition', async () => {
     // Given
@@ -37,6 +44,50 @@ describe('NASA Image Library source', () => {
 
     // Then
     expect(page.photos).toEqual([]);
+  });
+
+  it('given a red-cyan 3-D version of a photo, when results are loaded, then it is left out', async () => {
+    // Given
+    const source = createImageLibrarySource(
+      aFetchJsonReturning(aResultTitled('Spirit View on Sol 93 3-D')),
+      'spirit rover',
+    );
+
+    // When
+    const page = await source.photos(0);
+
+    // Then
+    expect(page.photos).toEqual([]);
+  });
+
+  it('given a title the rover excludes, when results are loaded, then it is left out', async () => {
+    // Given
+    const source = createImageLibrarySource(
+      aFetchJsonReturning(aResultTitled('Arrival at Spirit Point by Mars Rover Opportunity')),
+      'spirit rover',
+      /opportunity/i,
+    );
+
+    // When
+    const page = await source.photos(0);
+
+    // Then
+    expect(page.photos).toEqual([]);
+  });
+
+  it('given a regular photo title, when results are loaded, then it is kept', async () => {
+    // Given
+    const source = createImageLibrarySource(
+      aFetchJsonReturning(aResultTitled('Spirit Rover on Husband Hill')),
+      'spirit rover',
+      /opportunity/i,
+    );
+
+    // When
+    const page = await source.photos(0);
+
+    // Then
+    expect(page.photos.map((photo) => photo.title)).toEqual(['Spirit Rover on Husband Hill']);
   });
 
   it('given a next link, when results are loaded, then the page reports more', async () => {

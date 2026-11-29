@@ -4,6 +4,14 @@ import type { CuratedPhotoSource, FetchJson, Photo, PhotoPage } from './types';
 const ENDPOINT = 'https://images-api.nasa.gov/search';
 export const LIBRARY_PAGE_SIZE = 48;
 
+/**
+ * Titles of results that aren't photos from the rover on Mars: red-cyan 3-D versions (unreadable
+ * without glasses), Earth test rovers, launch and press photos, and rover comparison graphics.
+ * Checked against the first 300 results of each search on 2026-11-29.
+ */
+const NOT_FROM_MARS =
+  /\b3-D\b|\bstereo\b|anaglyph|test rover|sandbox|three generations|computer graphic|^KENNEDY SPACE CENTER|\blaunch of\b/i;
+
 interface LibraryLink {
   href: string;
   rel: string;
@@ -43,7 +51,15 @@ export function toPhoto(item: LibraryItem): Photo | null {
 }
 
 /** Curated images from the official NASA Image and Video Library, for rovers without a raw feed. */
-export function createImageLibrarySource(fetchJson: FetchJson, query: string): CuratedPhotoSource {
+export function createImageLibrarySource(
+  fetchJson: FetchJson,
+  query: string,
+  /** Extra titles to leave out for this rover, such as another rover's photos. */
+  exclude?: RegExp,
+): CuratedPhotoSource {
+  const keep = (photo: Photo | null): photo is Photo =>
+    photo !== null && !NOT_FROM_MARS.test(photo.title) && !exclude?.test(photo.title);
+
   return {
     async photos(page, signal): Promise<PhotoPage> {
       const params = new URLSearchParams({
@@ -57,7 +73,7 @@ export function createImageLibrarySource(fetchJson: FetchJson, query: string): C
       const items = arrayField(collection, 'items') as unknown as LibraryItem[];
       const links = (collection as { links?: { rel: string }[] }).links ?? [];
       return {
-        photos: items.map(toPhoto).filter((photo): photo is Photo => photo !== null),
+        photos: items.map(toPhoto).filter(keep),
         hasMore: links.some((link) => link.rel === 'next'),
       };
     },
