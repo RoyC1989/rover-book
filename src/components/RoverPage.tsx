@@ -12,6 +12,7 @@ import { PhotoFeed } from './PhotoFeed';
 import { skippedSols, type SkippedSols } from '../skippedSols';
 import { SkippedSolsNote } from './SkippedSolsNote';
 import { SolNavigator } from './SolNavigator';
+import { Spinner } from './Spinner';
 import { StatusMessage } from './StatusMessage';
 
 export function RoverPage({ rovers }: { rovers: Rover[] }) {
@@ -41,7 +42,7 @@ function ActiveRoverGallery({ rover, solParam }: { rover: ActiveRover; solParam?
   const navigate = useNavigate();
   const skipped = (useLocation().state as { skipped?: SkippedSols } | null)?.skipped;
   const latest = useAsync((signal) => rover.source.latest(signal));
-  const [stepping, setStepping] = useState(false);
+  const [stepping, setStepping] = useState<SolDirection | null>(null);
   const [searchParams] = useSearchParams();
   const camera = rover.source.cameras.find(({ id }) => id === searchParams.get('camera'));
   const cameraId = camera?.id;
@@ -61,7 +62,7 @@ function ActiveRoverGallery({ rover, solParam }: { rover: ActiveRover; solParam?
   const step = useCallback(
     async (direction: SolDirection) => {
       if (currentSol === null) return;
-      setStepping(true);
+      setStepping(direction);
       let target: number | null;
       try {
         target = await rover.source.adjacentSolWithPhotos(
@@ -74,7 +75,7 @@ function ActiveRoverGallery({ rover, solParam }: { rover: ActiveRover; solParam?
         // If the lookup fails, fall back to plain ±1 so navigation keeps working.
         target = direction === 'next' ? currentSol + 1 : currentSol - 1;
       }
-      setStepping(false);
+      setStepping(null);
       if (target !== null) goToSol(target, currentSol);
     },
     [currentSol, rover.source, goToSol, cameraId],
@@ -90,7 +91,7 @@ function ActiveRoverGallery({ rover, solParam }: { rover: ActiveRover; solParam?
     return (
       <>
         {heading}
-        <StatusMessage title="Finding the latest sol…" />
+        <StatusMessage title="Finding the latest sol…" busy />
       </>
     );
   if (latest.status === 'error') {
@@ -123,7 +124,7 @@ function ActiveRoverGallery({ rover, solParam }: { rover: ActiveRover; solParam?
         sol={sol}
         latestSol={latestSol}
         earthDate={formatDate(noonOfSol(rover, sol))}
-        busy={stepping}
+        stepping={stepping}
         onStep={step}
         onSolChange={goToSol}
       />
@@ -144,17 +145,21 @@ function ActiveRoverGallery({ rover, solParam }: { rover: ActiveRover; solParam?
               type="button"
               className="button"
               onClick={() => step('previous')}
-              disabled={stepping || sol === 0}
+              disabled={stepping !== null || sol === 0}
+              aria-busy={stepping === 'previous'}
             >
+              {stepping === 'previous' && <Spinner />}
               Previous sol with photos
             </button>
             <button
               type="button"
               className="button"
               onClick={() => step('next')}
-              disabled={stepping || sol === latestSol}
+              disabled={stepping !== null || sol === latestSol}
+              aria-busy={stepping === 'next'}
             >
               Next sol with photos
+              {stepping === 'next' && <Spinner />}
             </button>
           </>
         }

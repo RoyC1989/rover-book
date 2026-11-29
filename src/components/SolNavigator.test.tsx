@@ -52,6 +52,22 @@ describe('Sol navigation', () => {
     expect(within(navigator).getByText('7 Nov 2023')).toBeInTheDocument();
   });
 
+  it('given the next sol lookup is still running, when next is clicked, then the next button shows it is busy', async () => {
+    // Given
+    const source = { ...aSolSource(), adjacentSolWithPhotos: () => new Promise<null>(() => {}) };
+    renderApp({ path: '/curiosity/sol/50', rovers: [anActiveRover({ source })] });
+    const navigator = await screen.findByRole('navigation', { name: 'Sol navigation' });
+
+    // When
+    await userEvent.click(within(navigator).getByRole('button', { name: 'Next sol' }));
+
+    // Then
+    expect(within(navigator).getByRole('button', { name: 'Next sol' })).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
+  });
+
   it('given sol 50, when sol 7 is entered in jump to sol, then sol 7 is shown', async () => {
     // Given
     const navigator = await openSol(50);

@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import type { SolDirection } from '../api/types';
 import { ChevronLeft, ChevronRight } from './Icons';
+import { Spinner } from './Spinner';
 
 interface SolNavigatorProps {
   sol: number;
   latestSol: number;
   /** Earth date of the sol, already formatted. */
   earthDate: string;
-  /** True while the previous/next sol with photos is being looked up. */
-  busy: boolean;
+  /** The direction whose nearest sol with photos is being looked up, if any. */
+  stepping: SolDirection | null;
   onStep: (direction: SolDirection) => void;
   onSolChange: (sol: number) => void;
 }
@@ -18,12 +19,12 @@ export function SolNavigator({
   sol,
   latestSol,
   earthDate,
-  busy,
+  stepping,
   onStep,
   onSolChange,
 }: SolNavigatorProps) {
-  const hasPrevious = sol > 0 && !busy;
-  const hasNext = sol < latestSol && !busy;
+  const hasPrevious = sol > 0 && stepping === null;
+  const hasNext = sol < latestSol && stepping === null;
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -42,9 +43,10 @@ export function SolNavigator({
         className="icon-button"
         onClick={() => onStep('previous')}
         disabled={!hasPrevious}
+        aria-busy={stepping === 'previous'}
         aria-label="Previous sol"
       >
-        <ChevronLeft />
+        {stepping === 'previous' ? <Spinner /> : <ChevronLeft />}
       </button>
       <div className="sol-current">
         <span className="sol-label">Sol</span>
@@ -58,9 +60,10 @@ export function SolNavigator({
         className="icon-button"
         onClick={() => onStep('next')}
         disabled={!hasNext}
+        aria-busy={stepping === 'next'}
         aria-label="Next sol"
       >
-        <ChevronRight />
+        {stepping === 'next' ? <Spinner /> : <ChevronRight />}
       </button>
       <JumpToSol key={sol} latestSol={latestSol} onSolChange={onSolChange} />
     </nav>

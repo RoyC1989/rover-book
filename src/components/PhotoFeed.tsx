@@ -37,7 +37,7 @@ export function PhotoFeed({ roverName, loadPage, emptyMessage, emptyActions }: P
       {photos.length > 0 && (
         <PhotoGrid roverName={roverName} photos={photos} onOpen={setOpenIndex} />
       )}
-      {status === 'loading' && <StatusMessage title="Loading photos…" />}
+      {status === 'loading' && <StatusMessage title="Loading photos…" busy />}
       {status === 'error' && (
         <StatusMessage
           title="Couldn't load photos from NASA."
