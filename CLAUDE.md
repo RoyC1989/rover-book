@@ -82,7 +82,7 @@ src/
     useNow.ts         current time, refreshed every 30 s (for the Mars clock)
   components/         Layout, RoverTiles, RoverPage (active and retired galleries), SolNavigator,
                       CameraFilter, LiveFacts (mission status), PhotoFeed → PhotoGrid + PhotoViewer (<dialog>), StatusMessage,
-                      NotFound, Icons
+                      ErrorBoundary (crash fallback around each page), NotFound, Icons
   test/               builders, renderApp (MemoryRouter), setup
 contract/             live feed contract tests (weekly CI job: nasa-feeds.yml)
 ```
@@ -107,6 +107,8 @@ contract/             live feed contract tests (weekly CI job: nasa-feeds.yml)
 **Earth date of a sol:** the sol bar shows the Earth date of local noon on that sol, computed by `marsClock.ts` (no request). Each active rover's `solZero` (when sol 0 began) was calibrated from the feeds' `date_taken_mars` stamps; a photo can still be dated the Earth day before or after.
 
 **Photo viewer and URL:** the open photo is `?photo=<id>`, so the address bar always holds a shareable link and the viewer's Share button (share sheet, or copy) uses it. Opening a photo from the grid pushes a history entry, so the phone's back button closes the viewer; moving between photos replaces it. A link to a photo on a later page loads pages until it's found. Swiping left or right (one finger, ≥ 50 px, mostly sideways) moves between photos.
+
+**Crashes:** `Layout` wraps each page in `ErrorBoundary`. A rendering bug shows "Something went wrong" with Try again (reload) and Back to the rovers, while the header stays. Going to another path clears it (`resetKey`, not `key`, so sol navigation doesn't remount the gallery). Failed NASA requests are handled by the galleries, not by the boundary.
 
 **Keyboard:** the ← and → keys step through sols. While the photo viewer is open, they move between photos instead: the viewer listens in the capture phase and calls `preventDefault`, and the sol navigation ignores events whose default was prevented.
 

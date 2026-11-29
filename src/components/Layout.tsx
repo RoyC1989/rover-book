@@ -1,7 +1,9 @@
-import { Link, Outlet } from 'react-router';
+import { Link, Outlet, useLocation } from 'react-router';
 import logo from '../assets/logo.svg';
+import { ErrorBoundary } from './ErrorBoundary';
 
 export function Layout() {
+  const { pathname } = useLocation();
   return (
     <>
       <header className="site-header glass">
@@ -11,7 +13,10 @@ export function Layout() {
         </Link>
       </header>
       <main className="site-main">
-        <Outlet />
+        {/* Going to another page clears a crash. (A `key` would remount the gallery on every sol.) */}
+        <ErrorBoundary resetKey={pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
       <footer className="site-footer">
         RoverBook by{' '}
