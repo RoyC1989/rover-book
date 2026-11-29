@@ -1,0 +1,122 @@
+# RoverBook modernization plan
+
+Drafted 2026-11-29. Last change to the code before this plan: 2021-03-14.
+This file tracks progress: tick off a step when its pull request is merged.
+
+## Current state
+
+| Area | Today | Status |
+|---|---|---|
+| Data source | `api.nasa.gov/mars-photos` (Mars Rover Photos API) | **Dead.** Returns 404 "No such app" (the Heroku backend is gone). The app shows no photos at all right now. |
+| Build | Create React App 4 (`react-scripts` 4.0.1) | Deprecated, unmaintained. Will not run on current Node versions without hacks. |
+| Styling | `node-sass` 4 + Bulma 0.9 | `node-sass` is deprecated and needs a native build. It won't install on current Node versions, or on ARM. |
+| Framework | React 17, react-router 5, TypeScript 4.1 | Two major versions behind. |
+| HTTP | `axios` 0.21 in the Netlify functions | Has known security issues. Native `fetch` is enough now. |
+| Icons | Font Awesome 5 | Outdated. |
+| Tests | 1 test, still the CRA default ("learn react link") | Always fails. There is effectively no test coverage. |
+| Dead code | `useIntersectObserver` (left over after infinite scroll was removed), `reportWebVitals` | Remove. |
+| Docs | README is the CRA boilerplate | Rewrite. |
+
+### Replacement data sources (checked on 2026-11-29)
+- **Perseverance:** `https://mars.nasa.gov/rss/api/?feed=raw_images&category=mars2020&feedtype=json` returns 200 and has CORS `*`.
+- **Curiosity:** `https://mars.nasa.gov/api/v1/raw_image_items/?condition_1=msl:mission` returns 200 and has CORS `*`.
+- **Spirit and Opportunity:** I didn't find a live per-sol raw image API. The NASA Image Library (`images-api.nasa.gov`) has curated images only.
+- Neither endpoint needs an API key, and both allow calls straight from the browser. That means the Netlify functions and `NASA_API_KEY` could be dropped entirely, and the site can be fully static.
+
+## Risks
+
+### R1: The NASA raw image feeds are unofficial
+- **What:** both feeds are the internal back ends of NASA's own raw image web pages. They're undocumented, with no SLA and no terms of use. That's how v1 broke: its API disappeared without notice.
+- **Rate limits:** none published, and no rate-limit headers (checked 2026-11-29). Responses are cached by CloudFront for 60 s (Perseverance) and 120 s (Curiosity). Calls come from each visitor's browser and IP address, so the load is spread across visitors instead of going through one shared key.
+- **Mitigation:**
+  1. Keep all knowledge of NASA's endpoints and formats inside one adapter per feed, behind the `API` interface. A format change then means fixing one file.
+  2. Fetch only what's on screen: one sol at a time, with paging, never the full history.
+  3. The UI handles a failing feed explicitly, with an error state and a retry button instead of a blank page.
+  4. Contract tests run against saved fixture JSON, plus an optional scheduled CI job that checks the live feeds still match the fixtures. Then a feed change shows up as a failing check, not a silently broken site.
+
+### R2: Hosting cost depends on repo visibility
+- GitHub Pages is free for public repos only. This repo is private.
+- Netlify and Cloudflare Pages have free plans that build from private repos.
+
+## Decisions needed
+1. **Hosting:** stay on Netlify, use Cloudflare Pages, or make the repo public and use GitHub Pages? The site is static either way.
+2. **Spirit and Opportunity:** drop them, switch them to curated NASA Image Library galleries, or keep them as "mission ended" tiles with no gallery?
+3. **Styling:** keep Bulma (upgrading to 1.x is easy) or move to something else? Recommendation: keep Bulma and change as little as possible.
+
+## Principles
+
+### KISS
+- Use the simplest thing that works: the platform's `fetch`, CSS, and a native `<dialog>` before adding a library.
+- Add no dependency without a clear reason. Every package is future maintenance, and that drift is what killed v1.
+- Use no state-management library. React state and props are enough for an app this size.
+
+### SOLID (adapted for a small React app)
+- **S, single responsibility:** components render, adapters fetch and map NASA data, hooks hold state logic. There are no `fetch` calls inside components.
+- **O, open/closed:** rovers are defined as data, in one list of rover configs. Adding a rover means adding an entry, not new routes or state copied by hand.
+- **L, Liskov substitution:** every data source implements the same `API` interface, so the Curiosity, Perseverance and test fake adapters can be swapped for each other.
+- **I, interface segregation:** components get the small props they actually use, not a whole manifest or API object.
+- **D, dependency inversion:** the UI depends on the `API` interface. The concrete adapter is injected once at the app root, so tests can inject a fake.
+
+### Tests
+- **Given / When / Then:** every test is laid out in those three parts, either as comments or as the test name, for example `given a sol with no photos, when the gallery loads, then it shows the empty-state message`.
+- **One concept per test:** a test checks one behaviour. Several asserts are fine only when together they describe that one concept. Don't write a list of unrelated checks.
+- **Readable over clever:** use named test data builders (`aPhoto({ sol: 12 })`) instead of large inline objects, and no test logic such as loops or conditionals.
+- **Test behaviour, not implementation:** query by role or text (Testing Library), not by class names or internal state.
+- **Speed:** unit and component tests use fakes and fixtures, never the network. The live feed check (R1) is a separate scheduled job.
+
+## Step plan
+
+Each step is its own branch and pull request, and the app builds and runs at the end of every step.
+
+- [ ] **Step 0: Baseline**
+  - Install Node **24 LTS**, supported until April 2028. Node 20 reached end of life in April 2026. Debian trixie's apt only ships Node 20, so install Node 24 from the NodeSource apt repo or the official arm64 build from nodejs.org.
+  - Add `.nvmrc` (`24`) and `"engines": { "node": ">=24" }` to `package.json`.
+  - Record the current behaviour with screenshots or notes.
+- [ ] **Step 1: Replace the build tooling (CRA → Vite)**
+  - Remove `react-scripts` and add `vite` and `@vitejs/plugin-react` (current versions).
+  - Move `public/index.html` to the project root and point it at `src/index.tsx`.
+  - Replace `node-sass` with `sass` (Dart Sass, pure JS, works on the Pi).
+  - Update `tsconfig.json` (target ES2022, `moduleResolution: bundler`) and delete `react-app-env.d.ts`.
+  - Replace the scripts with `dev`, `build`, `preview`, `test`, `lint` and `typecheck`.
+  - Why first: nothing else can be installed or tested until the build works on a current Node version. Vite is also much lighter than CRA's webpack setup on 4 GB of RAM.
+- [ ] **Step 2: Restore a working data source** (see R1)
+  - Add one adapter per feed (`CuriosityRawImagesApi`, `PerseveranceRawImagesApi`), each implementing the `API` interface.
+  - Map both response formats to the app's own `Photo` and `Sol` types, so NASA's formats don't leak past the adapters.
+  - Build the sol list from the feeds instead of the old manifest endpoint.
+  - Handle Spirit and Opportunity according to decision 2.
+  - Delete `src/netlify/functions`, `axios` and `NASA_API_KEY`.
+- [ ] **Step 3: Upgrade dependencies**
+  - React 17 → 19: change `ReactDOM.render` to `createRoot`.
+  - react-router 5 → 7: change `Switch` to `Routes`, `useHistory` to `useNavigate`, and use the `element={...}` prop on routes.
+  - TypeScript 5, Bulma 1.x (if kept), and current Font Awesome, or replace it with a handful of inline SVG icons (KISS).
+  - Fix the type issues that `strict` mode turns up, such as `Number` → `number` and `Function` → typed callbacks.
+- [ ] **Step 4: Clean up the code** (apply the principles)
+  - Define the rovers in one config list and generate the routes and state from it.
+  - Fix the `Perserverance` typo.
+  - Remove dead code (`useIntersectObserver`, `reportWebVitals`, the commented-out code).
+  - Move data fetching into hooks (`useRoverSols`, `useSolPhotos`) that take the `API` as an argument.
+  - Add explicit loading, empty and error states, with a retry button on error.
+- [ ] **Step 5: Tests and CI**
+  - Set up Vitest with Testing Library and delete the broken CRA test.
+  - Adapter tests against saved fixture JSON, one test per mapping rule.
+  - Component tests for the gallery states: loading, empty, error, photos.
+  - Add ESLint 9 (flat config) and Prettier.
+  - Add a GitHub Actions workflow that runs typecheck, lint, test and build on every pull request.
+  - Add a scheduled weekly workflow that checks the live feeds still match the fixtures (R1).
+- [ ] **Step 6: Small UI face lift**
+  - Keep the identity (Mars background, dark glass look, rover tiles); polish rather than redesign.
+  - **Rover tiles:** show mission status (active or ended), the latest sol and the photo count, with a clear hover and focus state.
+  - **Gallery:** a responsive CSS grid with even thumbnail sizes, and skeleton placeholders while images load instead of spinners.
+  - **Sol navigation:** a sticky bar with previous and next buttons, a "jump to sol" input, and ←/→ keyboard shortcuts. Put the sol in the URL (`/curiosity/sol/4100`) so it can be linked to.
+  - **Photo viewer:** a native `<dialog>` that closes on Esc and on a backdrop click, moves between photos with arrow keys, and shows the camera name, the date and a link to the full-resolution image.
+  - **Accessibility:** meaningful `alt` text (rover, camera, sol), visible focus rings, sufficient contrast on the glass panels, and support for `prefers-reduced-motion`.
+  - **Smaller things:** self-host the Nunito font instead of importing Google Fonts, compress the background and tile images (WebP), and update the favicon and manifest.
+- [ ] **Step 7: Deploy and document**
+  - Set up hosting according to decision 1 and update or remove `netlify.toml` (keep the SPA fallback).
+  - Rewrite the README: what RoverBook is, the data sources and their credits, how to run it, and how to deploy it.
+  - Add Dependabot (grouped, monthly) so the dependencies don't drift for another five years.
+
+## Notes for working on the Pi
+- Vite dev and build runs fit comfortably in 4 GB of RAM. Avoid parallel builds.
+- `sass` (Dart Sass) needs no compilation, unlike `node-sass`.
+- Keep `node_modules` inside the repo folder (on the workspace card).
