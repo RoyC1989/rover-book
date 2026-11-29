@@ -6,6 +6,7 @@ import { formatDate } from '../format';
 import { noonOfSol } from '../marsClock';
 import { useAsync } from '../hooks/useAsync';
 import { CameraFilter } from './CameraFilter';
+import { LiveFacts } from './LiveFacts';
 import { NotFound } from './NotFound';
 import { PhotoFeed } from './PhotoFeed';
 import { skippedSols, type SkippedSols } from '../skippedSols';
@@ -39,7 +40,7 @@ function RoverHeading({ rover, detail }: { rover: Rover; detail: string }) {
 function ActiveRoverGallery({ rover, solParam }: { rover: ActiveRover; solParam?: string }) {
   const navigate = useNavigate();
   const skipped = (useLocation().state as { skipped?: SkippedSols } | null)?.skipped;
-  const latest = useAsync((signal) => rover.source.latestSol(signal));
+  const latest = useAsync((signal) => rover.source.latest(signal));
   const [stepping, setStepping] = useState(false);
   const [searchParams] = useSearchParams();
   const camera = rover.source.cameras.find(({ id }) => id === searchParams.get('camera'));
@@ -105,7 +106,7 @@ function ActiveRoverGallery({ rover, solParam }: { rover: ActiveRover; solParam?
     );
   }
 
-  const latestSol = latest.data;
+  const latestSol = latest.data.sol;
   const sol = solParam === undefined ? latestSol : Number(solParam);
   if (solParam === undefined || !Number.isInteger(sol) || sol < 0 || sol > latestSol) {
     return <Navigate to={{ pathname: `/${rover.id}/sol/${latestSol}`, search }} replace />;
@@ -115,6 +116,9 @@ function ActiveRoverGallery({ rover, solParam }: { rover: ActiveRover; solParam?
     <>
       <title>{`${rover.name}, sol ${sol} · RoverBook`}</title>
       {heading}
+      <dl className="live-facts" aria-label="Mission status">
+        <LiveFacts rover={rover} latest={latest} />
+      </dl>
       <SolNavigator
         sol={sol}
         latestSol={latestSol}

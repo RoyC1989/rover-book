@@ -67,18 +67,20 @@ src/
   rovers.ts           rover config list (active rovers have a raw feed, retired ones the Image Library)
   marsClock.ts        sol ↔ Earth time from each rover's `solZero` (sol on Mars now, local time, noon of a sol)
   api/
-    types.ts          Photo, PhotoPage, SolPhotoSource, CuratedPhotoSource, FetchJson
+    types.ts          Photo, PhotoPage, SolPhotoSource, CuratedPhotoSource, TraverseSource, FetchJson
     http.ts           fetchJson + FeedError
     mapping.ts        shared mapping helpers + format guard (arrayField)
     curiosity.ts      raw_image_items feed (drops thumbnail items)
     perseverance.ts   rss/api raw_images feed
     imageLibrary.ts   images-api.nasa.gov search (pages are 1-based there, 0-based in the app)
+    traverse.ts       distance driven, from NASA's rover location map (MMGIS waypoints)
     __fixtures__/     trimmed real responses for the adapter tests
   hooks/
     useAsync.ts       load once per mount with abort and retry. Reload by remounting with a new `key`.
     usePagedPhotos.ts appends pages; "Load more". Reset by remounting with a new `key`.
+    useNow.ts         current time, refreshed every 30 s (for the Mars clock)
   components/         Layout, RoverTiles, RoverPage (active and retired galleries), SolNavigator,
-                      CameraFilter, PhotoFeed → PhotoGrid + PhotoViewer (<dialog>), StatusMessage,
+                      CameraFilter, LiveFacts (mission status), PhotoFeed → PhotoGrid + PhotoViewer (<dialog>), StatusMessage,
                       NotFound, Icons
   test/               builders, renderApp (MemoryRouter), setup
 contract/             live feed contract tests (weekly CI job: nasa-feeds.yml)
@@ -93,6 +95,12 @@ contract/             live feed contract tests (weekly CI job: nasa-feeds.yml)
 
 **Previous/next sol:** the buttons and arrow keys jump to the nearest sol that has photos, using `SolPhotoSource.adjacentSolWithPhotos` (one `per_page=1` query sorted by sol, starting at sol ± 1). When sols are jumped over, the target page shows a "Skipped sols …" note; the range travels in the router's location `state`. If the lookup fails, navigation falls back to sol ± 1. Jump-to-sol goes to the exact sol, so it can still land on an empty one.
 
+**Mission status (`LiveFacts`, on the tiles and each active rover page):**
+
+- **On Mars now:** sol and local mean solar time, computed by `marsClock.ts` and refreshed every 30 s.
+- **Latest photos:** the newest sol, and how long ago its newest photo reached Earth (`date_received`). This comes from `SolPhotoSource.latest()`, which the page already loads.
+- **Driven:** from the rover location map (see Data sources).
+
 **Earth date of a sol:** the sol bar shows the Earth date of local noon on that sol, computed by `marsClock.ts` (no request). Each active rover's `solZero` (when sol 0 began) was calibrated from the feeds' `date_taken_mars` stamps; a photo can still be dated the Earth day before or after.
 
 **Keyboard:** the ← and → keys step through sols. While the photo viewer is open, they move between photos instead: the viewer listens in the capture phase and calls `preventDefault`, and the sol navigation ignores events whose default was prevented.
@@ -103,6 +111,7 @@ contract/             live feed contract tests (weekly CI job: nasa-feeds.yml)
 - **Curiosity:** `https://mars.nasa.gov/api/v1/raw_image_items/?condition_1=msl:mission`, with the same sol conditions. There's one image size per item; items with `is_thumbnail` are dropped. The `extended=sample_type::full` filter returns nothing on this feed, so don't use it.
 - **Feed quirk: always send both sol bounds** (`condition_2=<a>:sol:gte&condition_3=<b>:sol:lte`). The Perseverance feed silently ignores a lone `lte` condition, and `gt`/`lt` entirely, and then returns the newest photos. That made "previous sol" jump to the latest sol (fixed 2026-11-29; there's a contract test for it).
 - **Camera filter:** both raw feeds take `search=|CODE_A|CODE_B` with exact instrument codes and return photos from any of them (substrings like `MCZ` match nothing). The codes per camera group live in each adapter (`PERSEVERANCE_CAMERAS`, `CURIOSITY_CAMERAS`), sampled from the feeds on 2026-11-29. The UI only sees `{ id, label }` and keeps the choice in `?camera=<id>`, which survives sol navigation. Previous/next then skip sols without photos from that camera.
+- **Distance driven:** `https://mars.nasa.gov/mmgis-maps/{MSL,M20}/Layers/json/{MSL,M20}_waypoints_current.json`, NASA's "Where is the rover?" map. A small GeoJSON file with CORS `*`; also unofficial. Use `dist_total_m`: Curiosity's `dist_km` disagrees with it.
 - **Spirit and Opportunity:** `https://images-api.nasa.gov/search?q=<rover> rover&media_type=image`.
 - **Caveats:** the two raw feeds are unofficial. They need no key, send CORS `*`, have no published rate limit, and are cached by CloudFront for 60 to 120 s. Keep all NASA-specific knowledge inside the adapters.
 - **If the weekly contract job fails:** re-fetch a sample response, update the adapter and the fixture in `src/api/__fixtures__/`, and keep the tests green.

@@ -48,6 +48,7 @@ interface CuriosityItem {
   is_thumbnail: boolean;
   title: string;
   date_taken: string;
+  date_received?: string;
   image_credit: string;
 }
 
@@ -76,11 +77,11 @@ export function createCuriositySource(fetchJson: FetchJson): SolPhotoSource {
   return {
     cameras: CURIOSITY_CAMERAS,
 
-    async latestSol(signal) {
+    async latest(signal) {
       const body = await fetchJson(url({ per_page: '1', page: '0' }), signal);
       const newest = arrayField(body, 'items')[0] as CuriosityItem | undefined;
       if (!newest) throw new FeedError('Curiosity feed returned no images');
-      return newest.sol;
+      return { sol: newest.sol, receivedAt: toUtcIso(newest.date_received) };
     },
 
     async photosOnSol(sol, page, signal, cameraId): Promise<PhotoPage> {

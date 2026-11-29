@@ -1,7 +1,8 @@
 import { createCuriositySource } from './api/curiosity';
 import { createImageLibrarySource } from './api/imageLibrary';
 import { createPerseveranceSource } from './api/perseverance';
-import type { CuratedPhotoSource, FetchJson, SolPhotoSource } from './api/types';
+import { createTraverseSource } from './api/traverse';
+import type { CuratedPhotoSource, FetchJson, SolPhotoSource, TraverseSource } from './api/types';
 import type { MissionClock } from './marsClock';
 import curiosityImage from './assets/curiosity.webp';
 import opportunityImage from './assets/opportunity.webp';
@@ -21,6 +22,7 @@ interface RoverInfo {
 export interface ActiveRover extends RoverInfo, MissionClock {
   kind: 'active';
   source: SolPhotoSource;
+  traverse: TraverseSource;
 }
 
 /** A rover whose mission ended; shows a curated NASA Image Library gallery. */
@@ -32,6 +34,8 @@ export interface RetiredRover extends RoverInfo {
 }
 
 export type Rover = ActiveRover | RetiredRover;
+
+const MAPS = 'https://mars.nasa.gov/mmgis-maps';
 
 /** All rovers, as data. Adding a rover means adding an entry here. */
 export function createRovers(fetchJson: FetchJson): Rover[] {
@@ -45,6 +49,10 @@ export function createRovers(fetchJson: FetchJson): Rover[] {
       solZero: '2021-02-18T04:24:17Z',
       image: perseveranceImage,
       source: createPerseveranceSource(fetchJson),
+      traverse: createTraverseSource(
+        fetchJson,
+        `${MAPS}/M20/Layers/json/M20_waypoints_current.json`,
+      ),
     },
     {
       kind: 'active',
@@ -55,6 +63,10 @@ export function createRovers(fetchJson: FetchJson): Rover[] {
       solZero: '2012-08-05T13:50:00Z',
       image: curiosityImage,
       source: createCuriositySource(fetchJson),
+      traverse: createTraverseSource(
+        fetchJson,
+        `${MAPS}/MSL/Layers/json/MSL_waypoints_current.json`,
+      ),
     },
     {
       kind: 'retired',

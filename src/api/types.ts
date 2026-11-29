@@ -30,7 +30,7 @@ export interface CameraGroup {
  */
 export interface SolPhotoSource {
   readonly cameras: readonly CameraGroup[];
-  latestSol(signal?: AbortSignal): Promise<number>;
+  latest(signal?: AbortSignal): Promise<LatestPhotos>;
   photosOnSol(
     sol: number,
     page: number,
@@ -47,6 +47,23 @@ export interface SolPhotoSource {
 }
 
 export type SolDirection = 'previous' | 'next';
+
+/** The newest sol with photos, and when its newest photo reached Earth. */
+export interface LatestPhotos {
+  sol: number;
+  /** ISO 8601 timestamp (UTC), or null when the feed does not say. */
+  receivedAt: string | null;
+}
+
+/** How far a rover has driven, from NASA's rover location map. */
+export interface Traverse {
+  distanceKm: number;
+  lastDriveSol: number;
+}
+
+export interface TraverseSource {
+  traverse(signal?: AbortSignal): Promise<Traverse>;
+}
 
 /** A curated collection (NASA Image Library) for rovers without a raw image feed. Pages are 0-based. */
 export interface CuratedPhotoSource {

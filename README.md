@@ -4,6 +4,7 @@ Browse the latest raw photos from NASA's Mars rovers, one sol (Mars day) at a ti
 
 **Live site:** https://royc1989.github.io/rover-book/
 
+- **Live mission status:** the sol and local time on Mars right now, when the latest photos arrived, and how far each rover has driven.
 - **Perseverance and Curiosity:** raw images straight from the rovers. Step through the sols, jump to any sol, filter by camera, or open a photo for the full-size view.
 - **Spirit and Opportunity:** their missions have ended, so they show highlights from the NASA Image and Video Library.
 
@@ -35,6 +36,7 @@ npm run dev        # http://localhost:5173/rover-book/
 | Perseverance        | `mars.nasa.gov/rss/api/?feed=raw_images&category=mars2020`      |
 | Curiosity           | `mars.nasa.gov/api/v1/raw_image_items/?condition_1=msl:mission` |
 | Spirit, Opportunity | `images-api.nasa.gov/search` (NASA Image and Video Library)     |
+| Distance driven     | `mars.nasa.gov/mmgis-maps/…_waypoints_current.json`             |
 
 The two raw image feeds are **unofficial**: they're the back ends of NASA's own raw image pages and can change without notice. Each feed has one adapter in `src/api/` that maps its response to the app's own `Photo` type. A weekly GitHub Actions job (`nasa-feeds.yml`) runs the contract tests against the live feeds, so a format change shows up as a failing check.
 

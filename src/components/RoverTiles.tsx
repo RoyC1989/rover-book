@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import type { ActiveRover, Rover } from '../rovers';
 import { formatDate } from '../format';
 import { useAsync } from '../hooks/useAsync';
+import { LiveFacts } from './LiveFacts';
 
 export function RoverTiles({ rovers }: { rovers: Rover[] }) {
   return (
@@ -34,12 +35,7 @@ function RoverTile({ rover }: { rover: Rover }) {
           <dt>Landed</dt>
           <dd>{formatDate(rover.landed)}</dd>
           {rover.kind === 'active' ? (
-            <>
-              <dt>Latest sol</dt>
-              <dd>
-                <LatestSol rover={rover} />
-              </dd>
-            </>
+            <TileLiveFacts rover={rover} />
           ) : (
             <>
               <dt>Mission ended</dt>
@@ -52,8 +48,7 @@ function RoverTile({ rover }: { rover: Rover }) {
   );
 }
 
-function LatestSol({ rover }: { rover: ActiveRover }) {
-  const latest = useAsync((signal) => rover.source.latestSol(signal));
-  if (latest.status === 'success') return <>{latest.data.toLocaleString('en-GB')}</>;
-  return <>{latest.status === 'loading' ? '…' : 'unavailable'}</>;
+function TileLiveFacts({ rover }: { rover: ActiveRover }) {
+  const latest = useAsync((signal) => rover.source.latest(signal));
+  return <LiveFacts rover={rover} latest={latest} />;
 }

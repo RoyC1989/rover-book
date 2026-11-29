@@ -39,6 +39,7 @@ interface PerseveranceImage {
   title: string;
   credit: string;
   date_taken_utc: string;
+  date_received?: string;
   camera: { instrument: string };
   image_files: { small: string; large: string; full_res: string };
 }
@@ -73,11 +74,11 @@ export function createPerseveranceSource(fetchJson: FetchJson): SolPhotoSource {
   return {
     cameras: PERSEVERANCE_CAMERAS,
 
-    async latestSol(signal) {
+    async latest(signal) {
       const body = await fetchJson(url({ num: '1', page: '0' }), signal);
       const newest = arrayField(body, 'images')[0] as PerseveranceImage | undefined;
       if (!newest) throw new FeedError('Perseverance feed returned no images');
-      return newest.sol;
+      return { sol: newest.sol, receivedAt: toUtcIso(newest.date_received) };
     },
 
     async photosOnSol(sol, page, signal, cameraId): Promise<PhotoPage> {
