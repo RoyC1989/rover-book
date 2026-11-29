@@ -1,6 +1,7 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { SolPhotoSource } from '../api/types';
 import { aSolSource, anActiveRover } from '../test/builders';
 import { renderApp } from '../test/renderApp';
 
@@ -66,6 +67,21 @@ describe('Sol navigation', () => {
       'aria-busy',
       'true',
     );
+  });
+
+  it('given sol 50 is open, when a moment passes, then the next sol with photos is loaded in the background', async () => {
+    // Given
+    const fake = aSolSource({ emptySols: [51, 52] });
+    const photosOnSol = vi.fn<SolPhotoSource['photosOnSol']>(fake.photosOnSol);
+    renderApp({
+      path: '/curiosity/sol/50',
+      rovers: [anActiveRover({ source: { ...fake, photosOnSol } })],
+    });
+
+    // When / Then
+    await waitFor(() => expect(photosOnSol).toHaveBeenCalledWith(53, 0, undefined, undefined), {
+      timeout: 3000,
+    });
   });
 
   it('given sol 50, when sol 7 is entered in jump to sol, then sol 7 is shown', async () => {

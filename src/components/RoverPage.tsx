@@ -1,6 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
-import type { SolDirection } from '../api/types';
+import type { SolDirection, SolPhotoSource } from '../api/types';
 import type { ActiveRover, RetiredRover, Rover } from '../rovers';
 import { formatDate } from '../format';
 import { noonOfSol } from '../marsClock';
@@ -14,6 +14,19 @@ import { SkippedSolsNote } from './SkippedSolsNote';
 import { SolNavigator } from './SolNavigator';
 import { Spinner } from './Spinner';
 import { StatusMessage } from './StatusMessage';
+
+/** Wait this long after a sol opens before fetching its neighbours, so the sol itself goes first. */
+const PREFETCH_DELAY_MS = 1500;
+
+async function prefetchNeighbour(
+  source: SolPhotoSource,
+  sol: number,
+  direction: SolDirection,
+  cameraId: string | undefined,
+): Promise<void> {
+  const target = await source.adjacentSolWithPhotos(sol, direction, undefined, cameraId);
+  if (target !== null) await source.photosOnSol(target, 0, undefined, cameraId);
+}
 
 export function RoverPage({ rovers }: { rovers: Rover[] }) {
   const { roverId, sol } = useParams();
@@ -59,6 +72,19 @@ function ActiveRoverGallery({ rover, solParam }: { rover: ActiveRover; solParam?
   );
 
   const currentSol = solParam === undefined ? null : Number(solParam);
+
+  // Fetch the previous and next sol's first page in the background (photo lists only, not
+  // images). The source caches them, so pressing an arrow is usually instant.
+  const source = rover.source;
+  useEffect(() => {
+    if (currentSol === null || !Number.isInteger(currentSol)) return;
+    const timer = setTimeout(() => {
+      // Best effort: a failed prefetch is simply loaded again when needed.
+      prefetchNeighbour(source, currentSol, 'previous', cameraId).catch(() => {});
+      prefetchNeighbour(source, currentSol, 'next', cameraId).catch(() => {});
+    }, PREFETCH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [source, currentSol, cameraId]);
   const step = useCallback(
     async (direction: SolDirection) => {
       if (currentSol === null) return;
