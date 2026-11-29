@@ -78,7 +78,8 @@ src/
     useAsync.ts       load once per mount with abort and retry. Reload by remounting with a new `key`.
     usePagedPhotos.ts appends pages; "Load more". Reset by remounting with a new `key`.
   components/         Layout, RoverTiles, RoverPage (active and retired galleries), SolNavigator,
-                      PhotoFeed → PhotoGrid + PhotoViewer (<dialog>), StatusMessage, NotFound, Icons
+                      CameraFilter, PhotoFeed → PhotoGrid + PhotoViewer (<dialog>), StatusMessage,
+                      NotFound, Icons
   test/               builders, renderApp (MemoryRouter), setup
 contract/             live feed contract tests (weekly CI job: nasa-feeds.yml)
 ```
@@ -87,7 +88,7 @@ contract/             live feed contract tests (weekly CI job: nasa-feeds.yml)
 
 - `/`: rover tiles.
 - `/:roverId`: an active rover redirects to its latest sol; a retired rover shows its gallery.
-- `/:roverId/sol/:sol`: an out-of-range sol redirects to the latest.
+- `/:roverId/sol/:sol`: an out-of-range sol redirects to the latest. `?camera=<id>` filters by camera group; an unknown id means all cameras.
 - Anything else: not found.
 
 **Previous/next sol:** the buttons and arrow keys jump to the nearest sol that has photos, using `SolPhotoSource.adjacentSolWithPhotos` (one `per_page=1` query sorted by sol, starting at sol ± 1). When sols are jumped over, the target page shows a "Skipped sols …" note; the range travels in the router's location `state`. If the lookup fails, navigation falls back to sol ± 1. Jump-to-sol goes to the exact sol, so it can still land on an empty one.
@@ -101,6 +102,7 @@ contract/             live feed contract tests (weekly CI job: nasa-feeds.yml)
 - **Perseverance:** `https://mars.nasa.gov/rss/api/?feed=raw_images&category=mars2020&feedtype=json`, filtered by sol with `condition_2=<sol>:sol:gte&condition_3=<sol>:sol:lte`.
 - **Curiosity:** `https://mars.nasa.gov/api/v1/raw_image_items/?condition_1=msl:mission`, with the same sol conditions. There's one image size per item; items with `is_thumbnail` are dropped. The `extended=sample_type::full` filter returns nothing on this feed, so don't use it.
 - **Feed quirk: always send both sol bounds** (`condition_2=<a>:sol:gte&condition_3=<b>:sol:lte`). The Perseverance feed silently ignores a lone `lte` condition, and `gt`/`lt` entirely, and then returns the newest photos. That made "previous sol" jump to the latest sol (fixed 2026-11-29; there's a contract test for it).
+- **Camera filter:** both raw feeds take `search=|CODE_A|CODE_B` with exact instrument codes and return photos from any of them (substrings like `MCZ` match nothing). The codes per camera group live in each adapter (`PERSEVERANCE_CAMERAS`, `CURIOSITY_CAMERAS`), sampled from the feeds on 2026-11-29. The UI only sees `{ id, label }` and keeps the choice in `?camera=<id>`, which survives sol navigation. Previous/next then skip sols without photos from that camera.
 - **Spirit and Opportunity:** `https://images-api.nasa.gov/search?q=<rover> rover&media_type=image`.
 - **Caveats:** the two raw feeds are unofficial. They need no key, send CORS `*`, have no published rate limit, and are cached by CloudFront for 60 to 120 s. Keep all NASA-specific knowledge inside the adapters.
 - **If the weekly contract job fails:** re-fetch a sample response, update the adapter and the fixture in `src/api/__fixtures__/`, and keep the tests green.

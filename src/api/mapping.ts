@@ -1,4 +1,5 @@
 import { FeedError } from './http';
+import type { CameraGroup } from './types';
 
 /** NASA titles look like "Sol 4000: Mast Camera (Mastcam)"; the camera is the part after the colon. */
 export function cameraFromTitle(title: string, fallbackInstrument: string): string {
@@ -27,6 +28,24 @@ export function arrayField(body: unknown, field: string): Record<string, unknown
     throw new FeedError(`Unexpected NASA feed format: missing "${field}"`);
   }
   return value as Record<string, unknown>[];
+}
+
+/** A camera group plus the feed's instrument codes for it. */
+export interface InstrumentGroup extends CameraGroup {
+  instruments: readonly string[];
+}
+
+/**
+ * The `search` parameter that limits a raw image feed to one camera group, or nothing for all
+ * cameras. Both feeds take exact instrument codes separated by "|" and return any of them
+ * (checked 2026-11-29: the totals add up).
+ */
+export function cameraSearch(
+  groups: readonly InstrumentGroup[],
+  cameraId: string | undefined,
+): { search?: string } {
+  const group = groups.find((candidate) => candidate.id === cameraId);
+  return group ? { search: `|${group.instruments.join('|')}` } : {};
 }
 
 /** Far beyond any rover's lifetime; used as the open upper end of a sol range. */

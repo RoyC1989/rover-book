@@ -38,6 +38,19 @@ describe('Perseverance source', () => {
     expect(photo?.takenAt).toBe('2023-12-13T09:18:57.463Z');
   });
 
+  it('given the Mastcam-Z group, when the next sol is requested, then only Mastcam-Z is searched', async () => {
+    // Given
+    const fetchJson = aFetchJsonReturning(fixture);
+    const source = createPerseveranceSource(fetchJson);
+
+    // When
+    await source.adjacentSolWithPhotos(1000, 'next', undefined, 'mastcam-z');
+
+    // Then
+    const params = new URL(fetchJson.urls[0]!).searchParams;
+    expect(params.get('search')).toBe('|MCZ_LEFT|MCZ_RIGHT');
+  });
+
   it('given more results than fit on this page, when photos are loaded, then the page reports more', async () => {
     // Given
     const body = { ...fixture, total_results: PERSEVERANCE_PAGE_SIZE + 1 };

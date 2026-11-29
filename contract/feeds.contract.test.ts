@@ -18,9 +18,9 @@ function expectUsablePhoto(photo: Photo | undefined) {
 }
 
 describe.each([
-  ['Curiosity', createCuriositySource(fetchJson), 4000],
-  ['Perseverance', createPerseveranceSource(fetchJson), 1000],
-])('%s live feed', (_name, source, knownSol) => {
+  ['Curiosity', createCuriositySource(fetchJson), 4000, 'mastcam'],
+  ['Perseverance', createPerseveranceSource(fetchJson), 1000, 'mastcam-z'],
+])('%s live feed', (_name, source, knownSol, mastcamId) => {
   it('given the live feed, when the latest sol is requested, then it is past a sol known to exist', async () => {
     // When
     const sol = await source.latestSol();
@@ -43,6 +43,16 @@ describe.each([
 
     // Then
     expect(sol).toBe(knownSol);
+  });
+
+  it('given the Mastcam group, when a sol known to have Mastcam photos is loaded, then they are all Mastcam photos', async () => {
+    // When
+    const { photos } = await source.photosOnSol(knownSol, 0, undefined, mastcamId);
+
+    // Then
+    expect(photos.length > 0 && photos.every((photo) => photo.camera.includes('Mastcam'))).toBe(
+      true,
+    );
   });
 
   // Regression: the Perseverance feed ignored a lone "sol <= x" filter and returned the newest sol.

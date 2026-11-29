@@ -17,15 +17,32 @@ export interface PhotoPage {
   hasMore: boolean;
 }
 
-/** Raw images of an active rover, browsed one sol at a time. Pages are 0-based. */
+/** A camera, or a set of cameras shown as one (for example the left and right Navcam). */
+export interface CameraGroup {
+  /** Stable id, used in the URL (`?camera=navcam`). */
+  id: string;
+  label: string;
+}
+
+/**
+ * Raw images of an active rover, browsed one sol at a time. Pages are 0-based.
+ * `cameraId` (one of `cameras`) limits results to that camera group; omit it for all cameras.
+ */
 export interface SolPhotoSource {
+  readonly cameras: readonly CameraGroup[];
   latestSol(signal?: AbortSignal): Promise<number>;
-  photosOnSol(sol: number, page: number, signal?: AbortSignal): Promise<PhotoPage>;
+  photosOnSol(
+    sol: number,
+    page: number,
+    signal?: AbortSignal,
+    cameraId?: string,
+  ): Promise<PhotoPage>;
   /** The nearest sol before or after `sol` that has photos, or null when there is none. */
   adjacentSolWithPhotos(
     sol: number,
     direction: SolDirection,
     signal?: AbortSignal,
+    cameraId?: string,
   ): Promise<number | null>;
 }
 

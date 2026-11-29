@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
-import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
+import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import type { SolDirection } from '../api/types';
 import type { ActiveRover, RetiredRover, Rover } from '../rovers';
 import { formatDate } from '../format';
 import { noonOfSol } from '../marsClock';
 import { useAsync } from '../hooks/useAsync';
+import { CameraFilter } from './CameraFilter';
 import { NotFound } from './NotFound';
 import { PhotoFeed } from './PhotoFeed';
 import { skippedSols, type SkippedSols } from '../skippedSols';
@@ -40,13 +41,19 @@ function ActiveRoverGallery({ rover, solParam }: { rover: ActiveRover; solParam?
   const skipped = (useLocation().state as { skipped?: SkippedSols } | null)?.skipped;
   const latest = useAsync((signal) => rover.source.latestSol(signal));
   const [stepping, setStepping] = useState(false);
+  const [searchParams] = useSearchParams();
+  const camera = rover.source.cameras.find(({ id }) => id === searchParams.get('camera'));
+  const cameraId = camera?.id;
+  // The camera filter stays on while moving between sols.
+  const search = camera ? `?camera=${camera.id}` : '';
 
   const goToSol = useCallback(
     (sol: number, from?: number) =>
-      navigate(`/${rover.id}/sol/${sol}`, {
-        state: from === undefined ? null : { skipped: skippedSols(from, sol) },
-      }),
-    [navigate, rover.id],
+      navigate(
+        { pathname: `/${rover.id}/sol/${sol}`, search },
+        { state: from === undefined ? null : { skipped: skippedSols(from, sol) } },
+      ),
+    [navigate, rover.id, search],
   );
 
   const currentSol = solParam === undefined ? null : Number(solParam);
@@ -56,7 +63,12 @@ function ActiveRoverGallery({ rover, solParam }: { rover: ActiveRover; solParam?
       setStepping(true);
       let target: number | null;
       try {
-        target = await rover.source.adjacentSolWithPhotos(currentSol, direction);
+        target = await rover.source.adjacentSolWithPhotos(
+          currentSol,
+          direction,
+          undefined,
+          cameraId,
+        );
       } catch {
         // If the lookup fails, fall back to plain ±1 so navigation keeps working.
         target = direction === 'next' ? currentSol + 1 : currentSol - 1;
@@ -64,7 +76,7 @@ function ActiveRoverGallery({ rover, solParam }: { rover: ActiveRover; solParam?
       setStepping(false);
       if (target !== null) goToSol(target, currentSol);
     },
-    [currentSol, rover.source, goToSol],
+    [currentSol, rover.source, goToSol, cameraId],
   );
 
   const heading = (
@@ -96,7 +108,7 @@ function ActiveRoverGallery({ rover, solParam }: { rover: ActiveRover; solParam?
   const latestSol = latest.data;
   const sol = solParam === undefined ? latestSol : Number(solParam);
   if (solParam === undefined || !Number.isInteger(sol) || sol < 0 || sol > latestSol) {
-    return <Navigate to={`/${rover.id}/sol/${latestSol}`} replace />;
+    return <Navigate to={{ pathname: `/${rover.id}/sol/${latestSol}`, search }} replace />;
   }
 
   return (
@@ -111,12 +123,17 @@ function ActiveRoverGallery({ rover, solParam }: { rover: ActiveRover; solParam?
         onStep={step}
         onSolChange={goToSol}
       />
-      {skipped && <SkippedSolsNote skipped={skipped} />}
+      <CameraFilter cameras={rover.source.cameras} selected={camera} />
+      {skipped && <SkippedSolsNote skipped={skipped} cameraLabel={camera?.label} />}
       <PhotoFeed
-        key={sol}
+        key={`${sol}-${camera?.id ?? 'all'}`}
         roverName={rover.name}
-        loadPage={(page, signal) => rover.source.photosOnSol(sol, page, signal)}
-        emptyMessage={`No photos were sent back on sol ${sol}.`}
+        loadPage={(page, signal) => rover.source.photosOnSol(sol, page, signal, camera?.id)}
+        emptyMessage={
+          camera
+            ? `No ${camera.label} photos were sent back on sol ${sol}.`
+            : `No photos were sent back on sol ${sol}.`
+        }
         emptyActions={
           <>
             <button

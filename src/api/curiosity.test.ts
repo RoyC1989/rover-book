@@ -53,6 +53,31 @@ describe('Curiosity source', () => {
     ]);
   });
 
+  it('given the Navcam group, when photos are loaded, then all four Navcam instruments are searched', async () => {
+    // Given
+    const fetchJson = aFetchJsonReturning(fixture);
+    const source = createCuriositySource(fetchJson);
+
+    // When
+    await source.photosOnSol(4000, 0, undefined, 'navcam');
+
+    // Then
+    const params = new URL(fetchJson.urls[0]!).searchParams;
+    expect(params.get('search')).toBe('|NAV_LEFT_A|NAV_LEFT_B|NAV_RIGHT_A|NAV_RIGHT_B');
+  });
+
+  it('given no camera group, when photos are loaded, then no camera search is sent', async () => {
+    // Given
+    const fetchJson = aFetchJsonReturning(fixture);
+    const source = createCuriositySource(fetchJson);
+
+    // When
+    await source.photosOnSol(4000, 0);
+
+    // Then
+    expect(new URL(fetchJson.urls[0]!).searchParams.has('search')).toBe(false);
+  });
+
   it('given the newest feed item, when the latest sol is requested, then its sol is returned', async () => {
     // Given
     const source = createCuriositySource(aFetchJsonReturning(fixture));

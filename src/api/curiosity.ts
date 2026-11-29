@@ -1,9 +1,43 @@
-import { adjacentSolQuery, arrayField, cameraFromTitle, toUtcIso } from './mapping';
+import {
+  adjacentSolQuery,
+  arrayField,
+  cameraFromTitle,
+  cameraSearch,
+  toUtcIso,
+  type InstrumentGroup,
+} from './mapping';
 import { FeedError } from './http';
 import type { FetchJson, Photo, PhotoPage, SolPhotoSource } from './types';
 
 const ENDPOINT = 'https://mars.nasa.gov/api/v1/raw_image_items/';
 export const CURIOSITY_PAGE_SIZE = 50;
+
+/** Instrument codes per camera group, from sampling the feed (2026-11-29). */
+export const CURIOSITY_CAMERAS: readonly InstrumentGroup[] = [
+  { id: 'mastcam', label: 'Mastcam', instruments: ['MAST_LEFT', 'MAST_RIGHT'] },
+  {
+    id: 'navcam',
+    label: 'Navcam',
+    instruments: ['NAV_LEFT_A', 'NAV_LEFT_B', 'NAV_RIGHT_A', 'NAV_RIGHT_B'],
+  },
+  {
+    id: 'hazcam',
+    label: 'Hazcam',
+    instruments: [
+      'FHAZ_LEFT_A',
+      'FHAZ_LEFT_B',
+      'FHAZ_RIGHT_A',
+      'FHAZ_RIGHT_B',
+      'RHAZ_LEFT_A',
+      'RHAZ_LEFT_B',
+      'RHAZ_RIGHT_A',
+      'RHAZ_RIGHT_B',
+    ],
+  },
+  { id: 'chemcam', label: 'ChemCam', instruments: ['CHEMCAM_RMI'] },
+  { id: 'mahli', label: 'MAHLI', instruments: ['MAHLI'] },
+  { id: 'mardi', label: 'MARDI', instruments: ['MARDI'] },
+];
 
 interface CuriosityItem {
   id: number;
@@ -40,6 +74,8 @@ export function toPhoto(item: CuriosityItem): Photo {
 /** Curiosity (Mars Science Laboratory) raw images from mars.nasa.gov. Unofficial feed: see risk R1. */
 export function createCuriositySource(fetchJson: FetchJson): SolPhotoSource {
   return {
+    cameras: CURIOSITY_CAMERAS,
+
     async latestSol(signal) {
       const body = await fetchJson(url({ per_page: '1', page: '0' }), signal);
       const newest = arrayField(body, 'items')[0] as CuriosityItem | undefined;
@@ -47,13 +83,14 @@ export function createCuriositySource(fetchJson: FetchJson): SolPhotoSource {
       return newest.sol;
     },
 
-    async photosOnSol(sol, page, signal): Promise<PhotoPage> {
+    async photosOnSol(sol, page, signal, cameraId): Promise<PhotoPage> {
       const body = await fetchJson(
         url({
           per_page: String(CURIOSITY_PAGE_SIZE),
           page: String(page),
           condition_2: `${sol}:sol:gte`,
           condition_3: `${sol}:sol:lte`,
+          ...cameraSearch(CURIOSITY_CAMERAS, cameraId),
         }),
         signal,
       );
@@ -64,10 +101,15 @@ export function createCuriositySource(fetchJson: FetchJson): SolPhotoSource {
       };
     },
 
-    async adjacentSolWithPhotos(sol, direction, signal) {
+    async adjacentSolWithPhotos(sol, direction, signal, cameraId) {
       if (direction === 'previous' && sol <= 0) return null;
       const body = await fetchJson(
-        url({ per_page: '1', page: '0', ...adjacentSolQuery(sol, direction) }),
+        url({
+          per_page: '1',
+          page: '0',
+          ...adjacentSolQuery(sol, direction),
+          ...cameraSearch(CURIOSITY_CAMERAS, cameraId),
+        }),
         signal,
       );
       const nearest = arrayField(body, 'items')[0] as CuriosityItem | undefined;
