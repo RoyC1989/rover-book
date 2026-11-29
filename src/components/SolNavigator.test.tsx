@@ -19,7 +19,7 @@ describe('Sol navigation', () => {
     await userEvent.click(within(navigator).getByRole('button', { name: 'Previous sol' }));
 
     // Then
-    expect(within(navigator).getByText('49')).toBeInTheDocument();
+    expect(await within(navigator).findByText('49')).toBeInTheDocument();
   });
 
   it('given sol 50, when the right arrow key is pressed, then sol 51 is shown', async () => {
@@ -30,7 +30,7 @@ describe('Sol navigation', () => {
     await userEvent.keyboard('{ArrowRight}');
 
     // Then
-    expect(within(navigator).getByText('51')).toBeInTheDocument();
+    expect(await within(navigator).findByText('51')).toBeInTheDocument();
   });
 
   it('given the latest sol, when it is shown, then next is disabled', async () => {
@@ -54,5 +54,65 @@ describe('Sol navigation', () => {
 
     // Then
     expect(within(navigator).getByText('7')).toBeInTheDocument();
+  });
+});
+
+async function openSolWithEmptyNeighbours() {
+  const rover = anActiveRover({
+    source: aSolSource({ latestSol: 100, emptySols: [51, 52, 53] }),
+  });
+  renderApp({ path: '/curiosity/sol/50', rovers: [rover] });
+  return screen.findByRole('navigation', { name: 'Sol navigation' });
+}
+
+describe('Sol navigation over sols without photos', () => {
+  it('given sols 51–53 have no photos, when next is clicked, then sol 54 is shown', async () => {
+    // Given
+    const navigator = await openSolWithEmptyNeighbours();
+
+    // When
+    await userEvent.click(within(navigator).getByRole('button', { name: 'Next sol' }));
+
+    // Then
+    expect(await within(navigator).findByText('54')).toBeInTheDocument();
+  });
+
+  it('given sols 51–53 have no photos, when next is clicked, then a note says they were skipped', async () => {
+    // Given
+    const navigator = await openSolWithEmptyNeighbours();
+
+    // When
+    await userEvent.click(within(navigator).getByRole('button', { name: 'Next sol' }));
+
+    // Then
+    expect(await screen.findByText(/Skipped sols 51–53/)).toBeInTheDocument();
+  });
+
+  it('given the next sol has photos, when next is clicked, then no skipped note is shown', async () => {
+    // Given
+    const navigator = await openSol(50);
+
+    // When
+    await userEvent.click(within(navigator).getByRole('button', { name: 'Next sol' }));
+
+    // Then
+    await within(navigator).findByText('51');
+    expect(screen.queryByText(/Skipped/)).not.toBeInTheDocument();
+  });
+
+  it('given the lookup fails, when next is clicked, then the next sol is shown anyway', async () => {
+    // Given
+    const source = {
+      ...aSolSource(),
+      adjacentSolWithPhotos: async () => Promise.reject(new Error('offline')),
+    };
+    renderApp({ path: '/curiosity/sol/50', rovers: [anActiveRover({ source })] });
+    const navigator = await screen.findByRole('navigation', { name: 'Sol navigation' });
+
+    // When
+    await userEvent.click(within(navigator).getByRole('button', { name: 'Next sol' }));
+
+    // Then
+    expect(await within(navigator).findByText('51')).toBeInTheDocument();
   });
 });

@@ -21,7 +21,15 @@ export interface PhotoPage {
 export interface SolPhotoSource {
   latestSol(signal?: AbortSignal): Promise<number>;
   photosOnSol(sol: number, page: number, signal?: AbortSignal): Promise<PhotoPage>;
+  /** The nearest sol before or after `sol` that has photos, or null when there is none. */
+  adjacentSolWithPhotos(
+    sol: number,
+    direction: SolDirection,
+    signal?: AbortSignal,
+  ): Promise<number | null>;
 }
+
+export type SolDirection = 'previous' | 'next';
 
 /** A curated collection (NASA Image Library) for rovers without a raw image feed. Pages are 0-based. */
 export interface CuratedPhotoSource {

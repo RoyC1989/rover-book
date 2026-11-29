@@ -76,7 +76,7 @@ describe('Active rover gallery', () => {
     // Given
     let calls = 0;
     const source: SolPhotoSource = {
-      latestSol: async () => 100,
+      ...aSolSource(),
       photosOnSol: async () => {
         calls += 1;
         if (calls === 1) throw new Error('timeout');
