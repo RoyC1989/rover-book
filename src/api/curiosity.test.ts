@@ -83,10 +83,21 @@ describe('Curiosity source', () => {
     const source = createCuriositySource(aFetchJsonReturning(fixture));
 
     // When
-    const sol = await source.latestSol();
+    const { sol } = await source.latest();
 
     // Then
     expect(sol).toBe(4000);
+  });
+
+  it('given the newest feed item, when the latest photos are requested, then their Earth arrival time is returned', async () => {
+    // Given
+    const source = createCuriositySource(aFetchJsonReturning(fixture));
+
+    // When
+    const { receivedAt } = await source.latest();
+
+    // Then
+    expect(receivedAt).toBe('2023-11-09T03:00:17.000Z');
   });
 
   it('given the feed format changed, when photos are loaded, then a feed error is thrown', async () => {

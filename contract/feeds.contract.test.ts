@@ -6,6 +6,7 @@ import { fetchJson } from '../src/api/http';
 import { createCuriositySource } from '../src/api/curiosity';
 import { createImageLibrarySource } from '../src/api/imageLibrary';
 import { createPerseveranceSource } from '../src/api/perseverance';
+import { createTraverseSource } from '../src/api/traverse';
 import type { Photo } from '../src/api/types';
 
 function expectUsablePhoto(photo: Photo | undefined) {
@@ -23,7 +24,7 @@ describe.each([
 ])('%s live feed', (_name, source, knownSol, mastcamId) => {
   it('given the live feed, when the latest sol is requested, then it is past a sol known to exist', async () => {
     // When
-    const sol = await source.latestSol();
+    const { sol } = await source.latest();
 
     // Then
     expect(sol).toBeGreaterThan(knownSol);
@@ -62,6 +63,25 @@ describe.each([
 
     // Then
     expect(sol).toBe(knownSol);
+  });
+});
+
+describe.each([
+  ['Curiosity', 'MSL', 38],
+  ['Perseverance', 'M20', 45],
+])('%s live rover location', (_name, mission, knownKm) => {
+  it('given the live map, when the traverse is requested, then the distance is past a distance already driven', async () => {
+    // Given
+    const source = createTraverseSource(
+      fetchJson,
+      `https://mars.nasa.gov/mmgis-maps/${mission}/Layers/json/${mission}_waypoints_current.json`,
+    );
+
+    // When
+    const { distanceKm } = await source.traverse();
+
+    // Then
+    expect(distanceKm).toBeGreaterThan(knownKm);
   });
 });
 

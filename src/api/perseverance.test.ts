@@ -75,12 +75,23 @@ describe('Perseverance source', () => {
     expect(page.hasMore).toBe(false);
   });
 
+  it('given the newest feed image, when the latest photos are requested, then their Earth arrival time is returned', async () => {
+    // Given
+    const source = createPerseveranceSource(aFetchJsonReturning(fixture));
+
+    // When
+    const { receivedAt } = await source.latest();
+
+    // Then
+    expect(receivedAt).toBe('2023-12-14T02:22:19.000Z');
+  });
+
   it('given the feed format changed, when the latest sol is requested, then a feed error is thrown', async () => {
     // Given
     const source = createPerseveranceSource(aFetchJsonReturning({ photos: [] }));
 
     // When
-    const loading = source.latestSol();
+    const loading = source.latest();
 
     // Then
     await expect(loading).rejects.toThrow('Unexpected NASA feed format');

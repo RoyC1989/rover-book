@@ -2,6 +2,8 @@ import type {
   CameraGroup,
   CuratedPhotoSource,
   FetchJson,
+  Traverse,
+  TraverseSource,
   Photo,
   PhotoPage,
   SolPhotoSource,
@@ -40,6 +42,7 @@ export function aSolSource(
     emptySols: number[];
     error: Error;
     cameras: CameraGroup[];
+    receivedAt: string | null;
   }> = {},
 ): SolPhotoSource {
   const {
@@ -47,6 +50,7 @@ export function aSolSource(
     pages = { 0: aPhotoPage() },
     emptySols = [],
     error,
+    receivedAt = '2021-03-01T14:00:00.000Z',
     cameras = [
       { id: 'navcam', label: 'Navcam' },
       { id: 'mastcam', label: 'Mastcam' },
@@ -61,9 +65,9 @@ export function aSolSource(
       while (emptySols.includes(candidate)) candidate += stepBy;
       return candidate >= 0 && candidate <= latestSol ? candidate : null;
     },
-    latestSol: async () => {
+    latest: async () => {
       if (error) throw error;
-      return latestSol;
+      return { sol: latestSol, receivedAt };
     },
     photosOnSol: async (_sol, page, _signal, cameraId) => {
       if (error) throw error;
@@ -74,6 +78,10 @@ export function aSolSource(
         : result;
     },
   };
+}
+
+export function aTraverseSource(overrides: Partial<Traverse> = {}): TraverseSource {
+  return { traverse: async () => ({ distanceKm: 30.25, lastDriveSol: 90, ...overrides }) };
 }
 
 export function aCuratedSource(
@@ -102,6 +110,7 @@ export function anActiveRover(overrides: Partial<ActiveRover> = {}): ActiveRover
     solZero: '2012-08-05T13:50:00Z',
     image: 'curiosity.webp',
     source: aSolSource(),
+    traverse: aTraverseSource(),
     ...overrides,
   };
 }
