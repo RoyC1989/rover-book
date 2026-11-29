@@ -109,6 +109,14 @@ describe('Photo viewer', () => {
     expect(within(viewer).getByRole('button', { name: 'Next photo' })).toBeDisabled();
   });
 
+  it('given a photo, when the viewer opens, then the close button has focus', async () => {
+    // Given / When
+    const viewer = await openFirstPhotoOfTwo();
+
+    // Then
+    expect(within(viewer).getByRole('button', { name: 'Close' })).toHaveFocus();
+  });
+
   it('given the viewer is open, when close is clicked, then the viewer is gone', async () => {
     // Given
     const viewer = await openFirstPhotoOfTwo();
