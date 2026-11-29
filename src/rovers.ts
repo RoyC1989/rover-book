@@ -87,7 +87,12 @@ export function createRovers(fetchJson: FetchJson): Rover[] {
       landed: '2004-01-04',
       missionEnded: '2011-05-25',
       image: spiritImage,
-      source: createImageLibrarySource(fetchJson, 'spirit rover'),
+      source: createImageLibrarySource(
+        fetchJson,
+        'spirit rover',
+        // Opportunity's own images that mention Spirit (Spirit Point, Spirit Mound at Endeavour).
+        /opportunity|endeavour|spirit (point|mound)/i,
+      ),
     },
   ];
 }

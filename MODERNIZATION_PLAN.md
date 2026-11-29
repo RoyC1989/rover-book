@@ -25,7 +25,7 @@ This file tracks progress: tick off a step when its pull request is merged.
 - [x] Camera filter, kept in `?camera=` (PR #19).
 - [x] Live mission status: sol and time on Mars now, when the latest photos arrived, distance driven (PR #20).
 - [x] Curiosity pages showed about 25 photos because `per_page` counts thumbnail items; now 100 items per page, about 50 photos (2026-11-29). The feed's thumbnails are 160 px, too small for the grid, and NASA has no mid-size rendition, so tiles still load the full JPEG (lazily). Smaller tiles would need an image-resizing service: ask the owner first.
-- [ ] Spirit and Opportunity galleries use a plain "<rover> rover" search, which probably includes artist's impressions and press images. Check the results and tighten the query or filter by keyword.
+- [x] Spirit and Opportunity galleries: 3-D anaglyphs, Earth tests, press photos and Opportunity images in Spirit's gallery are filtered out by title (2026-11-29).
 - [x] Spinner while stepping or loading (PR #23); swipe in the viewer (PR #25); share a photo via `?photo=<id>` (2026-11-29).
 - [x] Cache visited sols and prefetch the neighbouring sols (2026-11-29).
 - [x] Scroll hint (fade) on the camera chips on phones (2026-11-29).
