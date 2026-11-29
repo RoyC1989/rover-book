@@ -40,6 +40,8 @@ export function usePagedPhotos(loadPage: LoadPage): PagedPhotos {
       },
     );
     return () => controller.abort();
+    // `attempt` is deliberately a dependency: bumping it is how retry re-runs the effect.
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [loaded, wanted, attempt]);
 
   return {

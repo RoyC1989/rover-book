@@ -48,6 +48,8 @@ export function PhotoViewer({
   const alt = photoAlt(roverName, photo.camera, photo.sol, photo.title);
 
   return (
+    // A native <dialog> is interactive: Esc closes it; the click handler only adds "click the backdrop".
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <dialog
       ref={dialogRef}
       className="viewer"
