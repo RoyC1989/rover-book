@@ -284,9 +284,15 @@ img {
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem 1.25rem;
+  width: fit-content;
+  max-width: 100%;
   margin: calc(var(--gap) * -0.5) 0 var(--gap);
+  padding: 0.45rem 0.9rem;
   font-size: 0.85rem;
-  text-shadow: 0 1px 6px rgb(0 0 0 / 0.8);
+  /* A dark panel keeps the muted labels readable over the bright Mars backdrop. */
+  background: var(--glass-strong);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 
 .live-facts > div {
