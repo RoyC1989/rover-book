@@ -60,6 +60,34 @@ describe('Active rover gallery', () => {
     expect(await screen.findByText('No photos were sent back on sol 100.')).toBeInTheDocument();
   });
 
+  it('given an empty sol with empty sols after it, when next sol with photos is clicked, then the first sol with photos is shown', async () => {
+    // Given
+    const source = aSolSource({
+      latestSol: 200,
+      pages: { 0: aPhotoPage({ photos: [] }) },
+      emptySols: [101, 102],
+    });
+    renderApp({ path: '/curiosity/sol/100', rovers: [anActiveRover({ source })] });
+
+    // When
+    await userEvent.click(await screen.findByRole('button', { name: 'Next sol with photos' }));
+
+    // Then
+    const navigator = screen.getByRole('navigation', { name: 'Sol navigation' });
+    expect(await within(navigator).findByText('103')).toBeInTheDocument();
+  });
+
+  it('given an empty sol at sol 0, when it is opened, then previous sol with photos is disabled', async () => {
+    // Given
+    const source = aSolSource({ pages: { 0: aPhotoPage({ photos: [] }) } });
+
+    // When
+    renderApp({ path: '/curiosity/sol/0', rovers: [anActiveRover({ source })] });
+
+    // Then
+    expect(await screen.findByRole('button', { name: 'Previous sol with photos' })).toBeDisabled();
+  });
+
   it('given NASA is unreachable, when the rover page opens, then an error with a retry button is shown', async () => {
     // Given
     const rover = anActiveRover({ source: aSolSource({ error: new Error('offline') }) });
