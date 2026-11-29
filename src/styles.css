@@ -276,6 +276,12 @@ img {
   color: var(--accent-strong);
 }
 
+.sol-date {
+  font-size: 0.7rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 .sol-jump {
   display: flex;
   gap: 0.4rem;

@@ -44,6 +44,14 @@ describe('Sol navigation', () => {
     expect(next).toBeDisabled();
   });
 
+  it('given Curiosity sol 4000, when it is shown, then its Earth date is shown', async () => {
+    // Given / When
+    const navigator = await openSol(4000, 5000);
+
+    // Then
+    expect(within(navigator).getByText('7 Nov 2023')).toBeInTheDocument();
+  });
+
   it('given sol 50, when sol 7 is entered in jump to sol, then sol 7 is shown', async () => {
     // Given
     const navigator = await openSol(50);

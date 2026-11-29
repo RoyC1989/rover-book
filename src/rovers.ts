@@ -2,6 +2,7 @@ import { createCuriositySource } from './api/curiosity';
 import { createImageLibrarySource } from './api/imageLibrary';
 import { createPerseveranceSource } from './api/perseverance';
 import type { CuratedPhotoSource, FetchJson, SolPhotoSource } from './api/types';
+import type { MissionClock } from './marsClock';
 import curiosityImage from './assets/curiosity.webp';
 import opportunityImage from './assets/opportunity.webp';
 import perseveranceImage from './assets/perseverance.webp';
@@ -17,7 +18,7 @@ interface RoverInfo {
 }
 
 /** An active rover with a raw image feed, browsed per sol. */
-export interface ActiveRover extends RoverInfo {
+export interface ActiveRover extends RoverInfo, MissionClock {
   kind: 'active';
   source: SolPhotoSource;
 }
@@ -41,6 +42,7 @@ export function createRovers(fetchJson: FetchJson): Rover[] {
       name: 'Perseverance',
       landingSite: 'Jezero Crater',
       landed: '2021-02-18',
+      solZero: '2021-02-18T04:24:17Z',
       image: perseveranceImage,
       source: createPerseveranceSource(fetchJson),
     },
@@ -50,6 +52,7 @@ export function createRovers(fetchJson: FetchJson): Rover[] {
       name: 'Curiosity',
       landingSite: 'Gale Crater',
       landed: '2012-08-06',
+      solZero: '2012-08-05T13:50:00Z',
       image: curiosityImage,
       source: createCuriositySource(fetchJson),
     },
