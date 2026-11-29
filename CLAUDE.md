@@ -13,6 +13,7 @@ A single-page web app for browsing raw photos from NASA's Mars rovers (Curiosity
   1. Tick the step off in `MODERNIZATION_PLAN.md`.
   2. Update the **Commands** and **Architecture** sections below so they match reality.
   3. Write down any new decisions or discoveries here or in the plan, not only in chat. Future sessions start without the conversation.
+- Netlify's Git integration was disabled by the owner on 2026-11-29: pushes and merges to `main` no longer deploy. The old Netlify site is not updated until hosting is decided (plan decision 1).
 - Ask the owner before changing hosting, adding a paid service, or making the repo public.
 
 ## Principles (agreed with the owner)
