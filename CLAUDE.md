@@ -9,6 +9,13 @@ A static single-page web app for browsing NASA's Mars rover photos, one sol (Mar
 ## How to work in this repo
 
 - **Branches:** one branch and one pull request per change (`feature/…`, `fix/…`, `docs/…`). CI must be green before merging.
+- **`main` is protected (since 2026-11-29), for admins too:**
+  - Changes reach it only through a pull request.
+  - The CI `check` job must pass, and the branch must be up to date with `main`.
+  - All review conversations must be resolved.
+  - Force pushes and deleting `main` are blocked.
+  - No approving review is required, because the owner works alone.
+  - Merged branches are deleted automatically.
 - **Deploys:** merging to `main` deploys to GitHub Pages automatically (`deploy.yml`). Netlify's Git integration is disabled; the old Netlify site is no longer used.
 - **Write things down:** record new decisions or discoveries here or in the plan, not only in chat. Future sessions start without the conversation. Keep **Commands** and **Architecture** below in sync with the code.
 - **Ask the owner first** before changing hosting, adding a paid service, adding a back end, or adding secrets.
