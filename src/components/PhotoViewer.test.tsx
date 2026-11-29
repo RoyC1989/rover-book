@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { aPhoto, aPhotoPage, aSolSource, anActiveRover } from '../test/builders';
@@ -14,6 +14,14 @@ async function openFirstPhotoOfTwo() {
   const [first] = await screen.findAllByRole('button', { name: /^Open / });
   await userEvent.click(first!);
   return screen.getByRole('dialog');
+}
+
+function swipe(
+  element: HTMLElement,
+  { fromX, toX, toY = 100 }: { fromX: number; toX: number; toY?: number },
+) {
+  fireEvent.touchStart(element, { touches: [{ clientX: fromX, clientY: 100 }] });
+  fireEvent.touchEnd(element, { changedTouches: [{ clientX: toX, clientY: toY }] });
 }
 
 describe('Photo viewer', () => {
@@ -34,6 +42,28 @@ describe('Photo viewer', () => {
 
     // Then
     expect(within(viewer).getByText('Mastcam')).toBeInTheDocument();
+  });
+
+  it('given the viewer is open, when the photo is swiped to the left, then the next photo is shown', async () => {
+    // Given
+    const viewer = await openFirstPhotoOfTwo();
+
+    // When
+    swipe(viewer, { fromX: 300, toX: 100 });
+
+    // Then
+    expect(within(viewer).getByText('Mastcam')).toBeInTheDocument();
+  });
+
+  it('given the viewer is open, when the photo is dragged mostly downwards, then the photo stays', async () => {
+    // Given
+    const viewer = await openFirstPhotoOfTwo();
+
+    // When
+    swipe(viewer, { fromX: 300, toX: 200, toY: 400 });
+
+    // Then
+    expect(within(viewer).getByText('Navcam')).toBeInTheDocument();
   });
 
   it('given the viewer is open, when the right arrow key is pressed, then the sol stays the same', async () => {
