@@ -196,6 +196,15 @@ img {
   border-color: var(--accent);
 }
 
+/* On phones the row scrolls: fade its right edge so it's clear there is more. The end padding
+   lets the last chip scroll fully out of the fade. */
+@media (max-width: 47.99rem) {
+  .camera-filter {
+    padding-inline-end: 2.5rem;
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+}
+
 @media (min-width: 48rem) {
   .camera-filter {
     flex-wrap: wrap;

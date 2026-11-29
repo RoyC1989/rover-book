@@ -28,7 +28,7 @@ This file tracks progress: tick off a step when its pull request is merged.
 - [ ] Spirit and Opportunity galleries use a plain "<rover> rover" search, which probably includes artist's impressions and press images. Check the results and tighten the query or filter by keyword.
 - [x] Spinner while stepping or loading (PR #23); swipe in the viewer (PR #25); share a photo via `?photo=<id>` (2026-11-29).
 - [x] Cache visited sols and prefetch the neighbouring sols (2026-11-29).
-- [ ] Ideas not started: scroll hint on the camera chips.
+- [x] Scroll hint (fade) on the camera chips on phones (2026-11-29).
 
 ## Current state
 
