@@ -78,6 +78,19 @@ describe('Curiosity source', () => {
     expect(new URL(fetchJson.urls[0]!).searchParams.has('search')).toBe(false);
   });
 
+  it('given a sol, when photos are loaded, then enough items are requested for about 50 photos', async () => {
+    // Given
+    const fetchJson = aFetchJsonReturning(fixture);
+    const source = createCuriositySource(fetchJson);
+
+    // When
+    await source.photosOnSol(4000, 0);
+
+    // Then
+    // Half of the feed's items are thumbnails, which are dropped.
+    expect(new URL(fetchJson.urls[0]!).searchParams.get('per_page')).toBe('100');
+  });
+
   it('given the newest feed item, when the latest sol is requested, then its sol is returned', async () => {
     // Given
     const source = createCuriositySource(aFetchJsonReturning(fixture));
