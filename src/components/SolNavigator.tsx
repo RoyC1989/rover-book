@@ -5,6 +5,8 @@ import { ChevronLeft, ChevronRight } from './Icons';
 interface SolNavigatorProps {
   sol: number;
   latestSol: number;
+  /** Earth date of the sol, already formatted. */
+  earthDate: string;
   /** True while the previous/next sol with photos is being looked up. */
   busy: boolean;
   onStep: (direction: SolDirection) => void;
@@ -12,7 +14,14 @@ interface SolNavigatorProps {
 }
 
 /** Previous / next (to the nearest sol with photos) and jump-to-sol. ← and → also step. */
-export function SolNavigator({ sol, latestSol, busy, onStep, onSolChange }: SolNavigatorProps) {
+export function SolNavigator({
+  sol,
+  latestSol,
+  earthDate,
+  busy,
+  onStep,
+  onSolChange,
+}: SolNavigatorProps) {
   const hasPrevious = sol > 0 && !busy;
   const hasNext = sol < latestSol && !busy;
 
@@ -40,6 +49,9 @@ export function SolNavigator({ sol, latestSol, busy, onStep, onSolChange }: SolN
       <div className="sol-current">
         <span className="sol-label">Sol</span>
         <span className="sol-number">{sol}</span>
+        <span className="sol-date" title="Earth date at local noon on Mars">
+          {earthDate}
+        </span>
       </div>
       <button
         type="button"

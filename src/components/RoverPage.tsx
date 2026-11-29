@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import type { SolDirection } from '../api/types';
 import type { ActiveRover, RetiredRover, Rover } from '../rovers';
 import { formatDate } from '../format';
+import { noonOfSol } from '../marsClock';
 import { useAsync } from '../hooks/useAsync';
 import { NotFound } from './NotFound';
 import { PhotoFeed } from './PhotoFeed';
@@ -105,6 +106,7 @@ function ActiveRoverGallery({ rover, solParam }: { rover: ActiveRover; solParam?
       <SolNavigator
         sol={sol}
         latestSol={latestSol}
+        earthDate={formatDate(noonOfSol(rover, sol))}
         busy={stepping}
         onStep={step}
         onSolChange={goToSol}

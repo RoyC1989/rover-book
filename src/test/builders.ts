@@ -76,6 +76,7 @@ export function anActiveRover(overrides: Partial<ActiveRover> = {}): ActiveRover
     name: 'Curiosity',
     landingSite: 'Gale Crater',
     landed: '2012-08-06',
+    solZero: '2012-08-05T13:50:00Z',
     image: 'curiosity.webp',
     source: aSolSource(),
     ...overrides,

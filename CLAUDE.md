@@ -65,6 +65,7 @@ src/
   main.tsx            entry: wires the real fetchJson into createRovers()
   App.tsx             BrowserRouter (basename = Vite base "/rover-book/") + AppRoutes
   rovers.ts           rover config list (active rovers have a raw feed, retired ones the Image Library)
+  marsClock.ts        sol ↔ Earth time from each rover's `solZero` (sol on Mars now, local time, noon of a sol)
   api/
     types.ts          Photo, PhotoPage, SolPhotoSource, CuratedPhotoSource, FetchJson
     http.ts           fetchJson + FeedError
@@ -90,6 +91,8 @@ contract/             live feed contract tests (weekly CI job: nasa-feeds.yml)
 - Anything else: not found.
 
 **Previous/next sol:** the buttons and arrow keys jump to the nearest sol that has photos, using `SolPhotoSource.adjacentSolWithPhotos` (one `per_page=1` query sorted by sol, starting at sol ± 1). When sols are jumped over, the target page shows a "Skipped sols …" note; the range travels in the router's location `state`. If the lookup fails, navigation falls back to sol ± 1. Jump-to-sol goes to the exact sol, so it can still land on an empty one.
+
+**Earth date of a sol:** the sol bar shows the Earth date of local noon on that sol, computed by `marsClock.ts` (no request). Each active rover's `solZero` (when sol 0 began) was calibrated from the feeds' `date_taken_mars` stamps; a photo can still be dated the Earth day before or after.
 
 **Keyboard:** the ← and → keys step through sols. While the photo viewer is open, they move between photos instead: the viewer listens in the capture phase and calls `preventDefault`, and the sol navigation ignores events whose default was prevented.
 
