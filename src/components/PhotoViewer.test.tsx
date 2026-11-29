@@ -48,6 +48,37 @@ describe('Photo viewer', () => {
     expect(within(navigator).getByText('100')).toBeInTheDocument();
   });
 
+  it('given the last loaded photo is open and more exist, when next photo is clicked, then the next page is shown', async () => {
+    // Given
+    const pages = {
+      0: aPhotoPage({ photos: [aPhoto({ id: 'a', camera: 'Navcam' })], hasMore: true }),
+      1: aPhotoPage({ photos: [aPhoto({ id: 'b', camera: 'Mastcam' })] }),
+    };
+    const source = aSolSource({ pages });
+    renderApp({ path: '/curiosity/sol/100', rovers: [anActiveRover({ source })] });
+    await userEvent.click(await screen.findByRole('button', { name: /^Open / }));
+    const viewer = screen.getByRole('dialog');
+
+    // When
+    await userEvent.click(within(viewer).getByRole('button', { name: 'Next photo' }));
+
+    // Then
+    expect(await within(viewer).findByText('Mastcam')).toBeInTheDocument();
+  });
+
+  it('given the last photo is open and no more exist, when the viewer opens, then next photo is disabled', async () => {
+    // Given
+    const source = aSolSource({ pages: { 0: aPhotoPage({ hasMore: false }) } });
+    renderApp({ path: '/curiosity/sol/100', rovers: [anActiveRover({ source })] });
+
+    // When
+    await userEvent.click(await screen.findByRole('button', { name: /^Open / }));
+
+    // Then
+    const viewer = screen.getByRole('dialog');
+    expect(within(viewer).getByRole('button', { name: 'Next photo' })).toBeDisabled();
+  });
+
   it('given the viewer is open, when close is clicked, then the viewer is gone', async () => {
     // Given
     const viewer = await openFirstPhotoOfTwo();
