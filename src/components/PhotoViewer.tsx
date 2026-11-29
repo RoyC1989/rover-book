@@ -15,7 +15,13 @@ interface PhotoViewerProps {
   onClose: () => void;
 }
 
-/** Full-size photo in a native <dialog>: Esc closes it, arrow keys move between photos. */
+/** A horizontal move at least this long (in CSS px), and clearly more sideways than vertical, is a swipe. */
+const SWIPE_MIN_PX = 50;
+
+/**
+ * Full-size photo in a native <dialog>: Esc closes it; arrow keys and swiping left or right move
+ * between photos.
+ */
 export function PhotoViewer({
   roverName,
   photos,
@@ -26,9 +32,14 @@ export function PhotoViewer({
   onClose,
 }: PhotoViewerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const photo = photos[index];
   const hasPrevious = index > 0;
   const hasNext = (index < photos.length - 1 || hasMore) && !loadingMore;
+
+  function step(direction: -1 | 1) {
+    if (direction === -1 ? hasPrevious : hasNext) onIndexChange(index + direction);
+  }
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -65,6 +76,20 @@ export function PhotoViewer({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose(); // click on the backdrop
       }}
+      onTouchStart={(event) => {
+        // One finger only: two fingers are a pinch-zoom, not a swipe.
+        const touch = event.touches.length === 1 ? event.touches[0] : undefined;
+        swipeStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+      }}
+      onTouchEnd={(event) => {
+        const start = swipeStart.current;
+        const touch = event.changedTouches[0];
+        swipeStart.current = null;
+        if (!start || !touch) return;
+        const dx = touch.clientX - start.x;
+        const dy = touch.clientY - start.y;
+        if (Math.abs(dx) >= SWIPE_MIN_PX && Math.abs(dx) > 2 * Math.abs(dy)) step(dx < 0 ? 1 : -1);
+      }}
     >
       <figure className="viewer-figure">
         <img key={photo.id} src={photo.imageUrl} alt={alt} />
@@ -92,7 +117,7 @@ export function PhotoViewer({
       <button
         type="button"
         className="icon-button viewer-previous"
-        onClick={() => onIndexChange(index - 1)}
+        onClick={() => step(-1)}
         disabled={!hasPrevious}
         aria-label="Previous photo"
       >
@@ -101,7 +126,7 @@ export function PhotoViewer({
       <button
         type="button"
         className="icon-button viewer-next"
-        onClick={() => onIndexChange(index + 1)}
+        onClick={() => step(1)}
         disabled={!hasNext}
         aria-busy={loadingMore}
         aria-label="Next photo"
