@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Photo } from '../api/types';
 import { formatDate, photoAlt } from '../format';
 import { ChevronLeft, ChevronRight, Close, ExternalLink } from './Icons';
@@ -103,6 +103,7 @@ export function PhotoViewer({
           <a href={photo.fullResUrl} target="_blank" rel="noreferrer">
             Full resolution <ExternalLink />
           </a>
+          <ShareButton key={photo.id} title={alt} />
         </figcaption>
       </figure>
       <button
@@ -134,5 +135,32 @@ export function PhotoViewer({
         <ChevronRight />
       </button>
     </dialog>
+  );
+}
+
+/**
+ * The URL already points at the open photo (`?photo=`). Uses the phone's share sheet when there is
+ * one, otherwise copies the link.
+ */
+function ShareButton({ title }: { title: string }) {
+  const [copied, setCopied] = useState(false);
+
+  async function share() {
+    const url = window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+      }
+    } catch {
+      // Share sheet dismissed, or no clipboard access: nothing to do.
+    }
+  }
+
+  return (
+    <button type="button" className="link-button" onClick={share}>
+      {copied ? 'Link copied' : 'Share'}
+    </button>
   );
 }

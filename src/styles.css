@@ -526,6 +526,16 @@ img {
   gap: 0.3rem;
 }
 
+.link-button {
+  padding: 0;
+  font: inherit;
+  color: var(--accent-strong);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
 .viewer .icon-button {
   position: fixed;
   background: var(--glass-strong);
