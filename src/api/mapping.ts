@@ -29,12 +29,20 @@ export function arrayField(body: unknown, field: string): Record<string, unknown
   return value as Record<string, unknown>[];
 }
 
+/** Far beyond any rover's lifetime; used as the open upper end of a sol range. */
+const NO_UPPER_SOL = 1_000_000;
+
 /**
- * Query conditions for "the nearest sol with photos" in either direction. Both feeds accept
- * `gte`/`lte` (the Perseverance feed ignores `gt`/`lt`), so the search starts one sol away.
+ * Query conditions for "the nearest sol with photos" in either direction.
+ * Always send both bounds: the Perseverance feed silently ignores a lone `lte` condition (and
+ * `gt`/`lt` entirely) and then returns the newest photos instead. Found 2026-11-29.
  */
 export function adjacentSolQuery(sol: number, direction: 'previous' | 'next') {
   return direction === 'next'
-    ? { order: 'sol asc', condition_2: `${sol + 1}:sol:gte` }
-    : { order: 'sol desc', condition_2: `${sol - 1}:sol:lte` };
+    ? {
+        order: 'sol asc',
+        condition_2: `${sol + 1}:sol:gte`,
+        condition_3: `${NO_UPPER_SOL}:sol:lte`,
+      }
+    : { order: 'sol desc', condition_2: '0:sol:gte', condition_3: `${sol - 1}:sol:lte` };
 }
