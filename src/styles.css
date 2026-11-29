@@ -550,12 +550,55 @@ img {
   right: 1rem;
 }
 
+/* Spinner: a ring with one bright quarter, sized to the surrounding text */
+.spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  border: 0.15em solid rgb(255 255 255 / 0.2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spinner-turn 0.8s linear infinite;
+}
+
+.status .spinner {
+  font-size: 1.5rem;
+}
+
+.button .spinner {
+  margin-inline: 0.4rem;
+}
+
+/* A busy button is disabled to prevent double clicks, but should not look switched off. */
+.button[aria-busy='true']:disabled,
+.icon-button[aria-busy='true']:disabled {
+  opacity: 1;
+}
+
+@keyframes spinner-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes spinner-fade {
+  from {
+    opacity: 0.35;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  /* A spinning ring is motion; a slow fade still says "working". */
+  .spinner {
+    animation: spinner-fade 1.6s ease-in-out infinite alternate !important;
   }
 }
 
