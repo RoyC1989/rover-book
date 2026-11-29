@@ -24,7 +24,7 @@ This file tracks progress: tick off a step when its pull request is merged.
 - [x] Earth date of each sol in the sol bar, from a Mars clock (PR #18).
 - [x] Camera filter, kept in `?camera=` (PR #19).
 - [x] Live mission status: sol and time on Mars now, when the latest photos arrived, distance driven (PR #20).
-- [ ] If Curiosity galleries feel slow on mobile, consider showing fewer photos per page. Note: Curiosity's feed counts thumbnail items in `per_page`, so a page of 50 shows about 25 photos.
+- [x] Curiosity pages showed about 25 photos because `per_page` counts thumbnail items; now 100 items per page, about 50 photos (2026-11-29). The feed's thumbnails are 160 px, too small for the grid, and NASA has no mid-size rendition, so tiles still load the full JPEG (lazily). Smaller tiles would need an image-resizing service: ask the owner first.
 - [ ] Spirit and Opportunity galleries use a plain "<rover> rover" search, which probably includes artist's impressions and press images. Check the results and tighten the query or filter by keyword.
 - [ ] Ideas not started: share a specific photo (`?photo=<id>`), swipe between photos in the viewer, cache visited sols and prefetch the next one.
 

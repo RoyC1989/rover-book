@@ -10,7 +10,12 @@ import { FeedError } from './http';
 import type { FetchJson, Photo, PhotoPage, SolPhotoSource } from './types';
 
 const ENDPOINT = 'https://mars.nasa.gov/api/v1/raw_image_items/';
-export const CURIOSITY_PAGE_SIZE = 50;
+/**
+ * Feed items per page. Every photo comes with a separate 160 px thumbnail item, which `per_page`
+ * counts and the adapter drops, so 100 items give about 50 photos, like Perseverance. The feed has
+ * no filter for thumbnails, and they are too small for the grid (checked 2026-11-29).
+ */
+export const CURIOSITY_ITEMS_PER_PAGE = 100;
 
 /** Instrument codes per camera group, from sampling the feed (2026-11-29). */
 export const CURIOSITY_CAMERAS: readonly InstrumentGroup[] = [
@@ -87,7 +92,7 @@ export function createCuriositySource(fetchJson: FetchJson): SolPhotoSource {
     async photosOnSol(sol, page, signal, cameraId): Promise<PhotoPage> {
       const body = await fetchJson(
         url({
-          per_page: String(CURIOSITY_PAGE_SIZE),
+          per_page: String(CURIOSITY_ITEMS_PER_PAGE),
           page: String(page),
           condition_2: `${sol}:sol:gte`,
           condition_3: `${sol}:sol:lte`,
