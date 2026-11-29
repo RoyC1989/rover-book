@@ -16,6 +16,12 @@ A static single-page web app for browsing NASA's Mars rover photos, one sol (Mar
   - Force pushes and deleting `main` are blocked.
   - No approving review is required, because the owner works alone.
   - Merged branches are deleted automatically.
+- **Only the owner can merge.** The owner is the repo's only collaborator, and outsiders can't push or merge on a public personal repo.
+  - Reviews from outsiders are allowed but never required, so they can't unlock a merge.
+  - `.github/CODEOWNERS` requests the owner's review on every PR.
+  - Actions on PRs from outside contributors only run after the owner approves them.
+  - The default `GITHUB_TOKEN` is read-only and can't approve PRs.
+  - Claude acts through the owner's `gh` login, so it can merge on the owner's behalf; the owner allows this for now. Don't add a "required approval" rule: GitHub never lets authors approve their own PRs, and every PR Claude opens is authored by the owner, so it would block all merges. If the owner later wants Claude to need approval, the way to do that is a separate bot account for Claude plus a CODEOWNERS review requirement.
 - **Deploys:** merging to `main` deploys to GitHub Pages automatically (`deploy.yml`). Netlify's Git integration is disabled; the old Netlify site is no longer used.
 - **Write things down:** record new decisions or discoveries here or in the plan, not only in chat. Future sessions start without the conversation. Keep **Commands** and **Architecture** below in sync with the code.
 - **Ask the owner first** before changing hosting, adding a paid service, adding a back end, or adding secrets.
