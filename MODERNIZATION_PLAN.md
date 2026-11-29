@@ -110,9 +110,13 @@ Each step is its own branch and pull request, and the app builds and runs at the
   - **Sol navigation:** a sticky bar with previous and next buttons, a "jump to sol" input, and ←/→ keyboard shortcuts. Put the sol in the URL (`/curiosity/sol/4100`) so it can be linked to.
   - **Photo viewer:** a native `<dialog>` that closes on Esc and on a backdrop click, moves between photos with arrow keys, and shows the camera name, the date and a link to the full-resolution image.
   - **Accessibility:** meaningful `alt` text (rover, camera, sol), visible focus rings, sufficient contrast on the glass panels, and support for `prefers-reduced-motion`.
+  - **iOS Safari (lessons from the unmerged v1 branch `fix/viewport-ios-bug`, 2021-03-17, deleted 2026-11-29):**
+    - `100vh` is taller than the visible area on iOS. v1 patched this with `min-height: -webkit-fill-available`. Use `100dvh` (dynamic viewport units) instead.
+    - The photo modal needed `position: fixed` to stay in view while scrolling on iOS. The native `<dialog>` handles this, but test it on an iPhone.
   - **Smaller things:** self-host the Nunito font instead of importing Google Fonts, compress the background and tile images (WebP), and update the favicon and manifest.
 - [ ] **Step 7: Deploy and document**
-  - Set up hosting according to decision 1 and update or remove `netlify.toml` (keep the SPA fallback).
+  - Set up hosting according to decision 1 and update or remove `netlify.toml`.
+  - Keep an SPA fallback so deep links like `/curiosity/sol/4100` load the app. On Netlify: `from = "/*"`, `to = "/index.html"`, `status = 200`, `force = false` (`force = false` keeps real files such as assets served). The current `/*.html` rule misses deep links; the unmerged iOS branch had already fixed this. On GitHub Pages, use a `404.html` copy of `index.html`.
   - Rewrite the README: what RoverBook is, the data sources and their credits, how to run it, and how to deploy it.
   - Add Dependabot (grouped, monthly) so the dependencies don't drift for another five years.
 
