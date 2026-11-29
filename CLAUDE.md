@@ -1,49 +1,92 @@
 # RoverBook
 
-A single-page web app for browsing raw photos from NASA's Mars rovers (Curiosity, Perseverance, Spirit, Opportunity), one sol (Mars day) at a time. Owner: RoyC1989. Claude is co-maintainer.
+A static single-page web app for browsing NASA's Mars rover photos, one sol (Mars day) at a time. Owner: RoyC1989. Claude is co-maintainer.
 
-## Status: being modernized
-- v1 (2021) is **broken**: its data source, the `api.nasa.gov/mars-photos` API, is gone.
-- **`MODERNIZATION_PLAN.md` is the source of truth** for what's done, what's next, and the open decisions. Read it first in every session.
-- Until step 1 lands, the code is still Create React App 4. Nothing in the old `package.json` installs on current Node, so don't try `npm install` on main before step 1.
+- **Live site:** https://royc1989.github.io/rover-book/ (GitHub Pages; the repo is public).
+- **History:** v1 (2021, Create React App + Netlify functions) broke when the `api.nasa.gov/mars-photos` API disappeared. v2 is a rewrite (Nov 2026); see `MODERNIZATION_PLAN.md` for how and why.
+- **Before starting work, read:** this file, then the "Follow-ups" section of `MODERNIZATION_PLAN.md`.
 
 ## How to work in this repo
-- One branch and one pull request per plan step (`modernize/step-N-<topic>`). Keep the app building at the end of each step.
-- At the end of every step:
-  1. Tick the step off in `MODERNIZATION_PLAN.md`.
-  2. Update the **Commands** and **Architecture** sections below so they match reality.
-  3. Write down any new decisions or discoveries here or in the plan, not only in chat. Future sessions start without the conversation.
-- Netlify's Git integration was disabled by the owner on 2026-11-29: pushes and merges to `main` no longer deploy. The old Netlify site is not updated until hosting is decided (plan decision 1).
-- Ask the owner before changing hosting, adding a paid service, or making the repo public.
+
+- **Branches:** one branch and one pull request per change (`feature/…`, `fix/…`, `docs/…`). CI must be green before merging.
+- **Deploys:** merging to `main` deploys to GitHub Pages automatically (`deploy.yml`). Netlify's Git integration is disabled; the old Netlify site is no longer used.
+- **Write things down:** record new decisions or discoveries here or in the plan, not only in chat. Future sessions start without the conversation. Keep **Commands** and **Architecture** below in sync with the code.
+- **Ask the owner first** before changing hosting, adding a paid service, adding a back end, or adding secrets.
 
 ## Principles (agreed with the owner)
-- **KISS:** prefer platform features (`fetch`, CSS, `<dialog>`) over libraries. Every new dependency needs a reason.
-- **SOLID:** components render; adapters fetch and map NASA data; hooks hold state logic. The UI depends on the `API` interface, and the concrete adapter is injected at the root. Rovers are defined as data (one config list), not as copied code.
+
+- **KISS:** prefer platform features (`fetch`, CSS, native `<dialog>`, inline SVG icons) over libraries. The only runtime dependencies are React, React DOM and React Router. Every new dependency needs a reason.
+- **SOLID:**
+  - Components render; adapters (`src/api/`) fetch and map NASA data; hooks (`src/hooks/`) hold async and paging state.
+  - The UI depends on the `SolPhotoSource` and `CuratedPhotoSource` interfaces. The concrete adapters are wired up once, in `src/main.tsx`, via `createRovers(fetchJson)`.
+  - Rovers are data: one list in `src/rovers.ts`. Adding a rover means adding an entry there.
 - **Tests:**
-  - Structure each test as Given / When / Then.
+  - Structure each test as Given / When / Then, with the test name written the same way and `// Given`, `// When`, `// Then` comments.
   - Test one concept per test. No long lists of unrelated asserts.
-  - Use named test data builders, and no loops or conditionals in tests.
-  - Query by role or text, not by class names.
-  - Unit and component tests never hit the network.
-
-## Data sources (see risk R1 in the plan)
-- Perseverance: `https://mars.nasa.gov/rss/api/?feed=raw_images&category=mars2020&feedtype=json`
-- Curiosity: `https://mars.nasa.gov/api/v1/raw_image_items/?condition_1=msl:mission`
-- Both are unofficial: no key, CORS `*`, no published rate limit, cached by CloudFront for 60 to 120 s. They can change without notice, so keep NASA-specific code inside the adapters only.
-- No API key or other secret is needed. If one is ever added, it must stay server-side, never in client code or the build.
-
-## Environment
-- Developed on a Raspberry Pi 4 (4 GB RAM, arm64). Avoid heavy or parallel builds. See the workspace `CLAUDE.md` one level up, if present.
-- Target runtime: Node 24 LTS (Node 20 is end of life).
+  - Use the builders in `src/test/builders.ts` (`aPhoto`, `aSolSource`, `anActiveRover`, …), and no loops or conditionals in tests.
+  - Query by role or label (Testing Library), not by class names.
+  - `npm test` never hits the network. Adapter tests use the saved real responses in `src/api/__fixtures__/`.
 
 ## Commands
-_Still CRA (`npm start` / `npm run build`), and broken on current Node. Update this section when step 1 lands._
+
+Node 26 (see `.nvmrc`). Install with `npm ci`.
+
+| Command                                   | Purpose                                                                   |
+| ----------------------------------------- | ------------------------------------------------------------------------- |
+| `npm run dev`                             | Dev server: http://localhost:5173/rover-book/                             |
+| `npm test`                                | Unit and component tests (Vitest + jsdom). About 20 s on the Pi.          |
+| `npm run test:contract`                   | Live NASA feed checks (network)                                           |
+| `npm run typecheck`                       | `tsc -b`                                                                  |
+| `npm run lint`                            | ESLint (flat config)                                                      |
+| `npm run format` / `npm run format:check` | Prettier                                                                  |
+| `npm run build`                           | Builds `dist/`, plus a `404.html` copy so deep links work on GitHub Pages |
+
+CI (`.github/workflows/ci.yml`) runs typecheck, lint, format check, tests and build on every pull request.
 
 ## Architecture
-_Current (v1):_
-- `src/App.tsx` holds the routes and four copies of the rover state.
-- `src/classes/NetlifyNasaWrapper.ts` implements `src/interfaces/API.ts` and calls `src/netlify/functions/*`, which proxy the dead NASA API.
-- `src/siteComponents/` contains the UI: NavBar, RoverTileSelector, RoverGallery → SolRenderer → PhotoRenderer, and Loader.
-- `netlify.toml` configures the functions directory and the SPA redirect.
 
-_Update this section as the plan steps land._
+```
+src/
+  main.tsx            entry: wires the real fetchJson into createRovers()
+  App.tsx             BrowserRouter (basename = Vite base "/rover-book/") + AppRoutes
+  rovers.ts           rover config list (active rovers have a raw feed, retired ones the Image Library)
+  api/
+    types.ts          Photo, PhotoPage, SolPhotoSource, CuratedPhotoSource, FetchJson
+    http.ts           fetchJson + FeedError
+    mapping.ts        shared mapping helpers + format guard (arrayField)
+    curiosity.ts      raw_image_items feed (drops thumbnail items)
+    perseverance.ts   rss/api raw_images feed
+    imageLibrary.ts   images-api.nasa.gov search (pages are 1-based there, 0-based in the app)
+    __fixtures__/     trimmed real responses for the adapter tests
+  hooks/
+    useAsync.ts       load once per mount with abort and retry. Reload by remounting with a new `key`.
+    usePagedPhotos.ts appends pages; "Load more". Reset by remounting with a new `key`.
+  components/         Layout, RoverTiles, RoverPage (active and retired galleries), SolNavigator,
+                      PhotoFeed → PhotoGrid + PhotoViewer (<dialog>), StatusMessage, NotFound, Icons
+  test/               builders, renderApp (MemoryRouter), setup
+contract/             live feed contract tests (weekly CI job: nasa-feeds.yml)
+```
+
+**Routes:**
+
+- `/`: rover tiles.
+- `/:roverId`: an active rover redirects to its latest sol; a retired rover shows its gallery.
+- `/:roverId/sol/:sol`: an out-of-range sol redirects to the latest.
+- Anything else: not found.
+
+**Keyboard:** the ← and → keys step through sols. While the photo viewer is open, they move between photos instead: the viewer listens in the capture phase and calls `preventDefault`, and the sol navigation ignores events whose default was prevented.
+
+## Data sources (risk R1 in the plan)
+
+- **Perseverance:** `https://mars.nasa.gov/rss/api/?feed=raw_images&category=mars2020&feedtype=json`, filtered by sol with `condition_2=<sol>:sol:gte&condition_3=<sol>:sol:lte`.
+- **Curiosity:** `https://mars.nasa.gov/api/v1/raw_image_items/?condition_1=msl:mission`, with the same sol conditions. There's one image size per item; items with `is_thumbnail` are dropped. The `extended=sample_type::full` filter returns nothing on this feed, so don't use it.
+- **Spirit and Opportunity:** `https://images-api.nasa.gov/search?q=<rover> rover&media_type=image`.
+- **Caveats:** the two raw feeds are unofficial. They need no key, send CORS `*`, have no published rate limit, and are cached by CloudFront for 60 to 120 s. Keep all NASA-specific knowledge inside the adapters.
+- **If the weekly contract job fails:** re-fetch a sample response, update the adapter and the fixture in `src/api/__fixtures__/`, and keep the tests green.
+- **Secrets:** no API key or other secret is used. If one is ever needed, it must stay server-side, never in client code or the build.
+
+## Environment
+
+- Developed on a Raspberry Pi 4 (4 GB RAM, arm64). Avoid parallel heavy builds. See the workspace `CLAUDE.md` one level up, if present.
+- `node_modules` is about 175 MB. Vite builds in about 1 s and the full test run takes about 20 s on the Pi.
+- There are no image tools on the Pi. The WebP assets were made once with `sharp` from a throwaway folder in `scratch/`, which is not a project dependency.

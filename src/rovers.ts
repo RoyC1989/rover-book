@@ -1,0 +1,77 @@
+import { createCuriositySource } from './api/curiosity';
+import { createImageLibrarySource } from './api/imageLibrary';
+import { createPerseveranceSource } from './api/perseverance';
+import type { CuratedPhotoSource, FetchJson, SolPhotoSource } from './api/types';
+import curiosityImage from './assets/curiosity.webp';
+import opportunityImage from './assets/opportunity.webp';
+import perseveranceImage from './assets/perseverance.webp';
+import spiritImage from './assets/spirit.webp';
+
+interface RoverInfo {
+  id: string;
+  name: string;
+  landingSite: string;
+  /** ISO date */
+  landed: string;
+  image: string;
+}
+
+/** An active rover with a raw image feed, browsed per sol. */
+export interface ActiveRover extends RoverInfo {
+  kind: 'active';
+  source: SolPhotoSource;
+}
+
+/** A rover whose mission ended; shows a curated NASA Image Library gallery. */
+export interface RetiredRover extends RoverInfo {
+  kind: 'retired';
+  /** ISO date */
+  missionEnded: string;
+  source: CuratedPhotoSource;
+}
+
+export type Rover = ActiveRover | RetiredRover;
+
+/** All rovers, as data. Adding a rover means adding an entry here. */
+export function createRovers(fetchJson: FetchJson): Rover[] {
+  return [
+    {
+      kind: 'active',
+      id: 'perseverance',
+      name: 'Perseverance',
+      landingSite: 'Jezero Crater',
+      landed: '2021-02-18',
+      image: perseveranceImage,
+      source: createPerseveranceSource(fetchJson),
+    },
+    {
+      kind: 'active',
+      id: 'curiosity',
+      name: 'Curiosity',
+      landingSite: 'Gale Crater',
+      landed: '2012-08-06',
+      image: curiosityImage,
+      source: createCuriositySource(fetchJson),
+    },
+    {
+      kind: 'retired',
+      id: 'opportunity',
+      name: 'Opportunity',
+      landingSite: 'Meridiani Planum',
+      landed: '2004-01-25',
+      missionEnded: '2019-02-13',
+      image: opportunityImage,
+      source: createImageLibrarySource(fetchJson, 'opportunity rover'),
+    },
+    {
+      kind: 'retired',
+      id: 'spirit',
+      name: 'Spirit',
+      landingSite: 'Gusev Crater',
+      landed: '2004-01-04',
+      missionEnded: '2011-05-25',
+      image: spiritImage,
+      source: createImageLibrarySource(fetchJson, 'spirit rover'),
+    },
+  ];
+}

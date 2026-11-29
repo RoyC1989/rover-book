@@ -1,0 +1,472 @@
+/* RoverBook: dark glass panels on a Mars backdrop. Plain CSS, no framework. */
+:root {
+  color-scheme: dark;
+  --bg: #0b0b0f;
+  --text: #f3ece6;
+  --muted: #c2b4a8;
+  --accent: #ff8c2a;
+  --accent-strong: #ffa456;
+  --ok: #6fd39a;
+  --glass: rgb(16 12 10 / 0.62);
+  --glass-strong: rgb(16 12 10 / 0.82);
+  --line: rgb(255 255 255 / 0.12);
+  --radius: 12px;
+  --gap: clamp(0.75rem, 2vw, 1.25rem);
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg) url('./assets/mars-background.webp') center / cover fixed no-repeat;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh; /* dvh: correct height on iOS Safari (see plan step 6) */
+  display: flex;
+  flex-direction: column;
+  font: 16px/1.5 var(--font);
+  color: var(--text);
+}
+
+#root {
+  display: contents;
+}
+
+a {
+  color: var(--accent-strong);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* Layout */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-radius: 0;
+  border-width: 0 0 1px;
+  padding: 0.6rem max(1rem, env(safe-area-inset-left));
+  padding-top: max(0.6rem, env(safe-area-inset-top));
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--text);
+  text-decoration: none;
+  font: 700 1.25rem var(--mono);
+  letter-spacing: 0.02em;
+}
+
+.brand img {
+  border-radius: 6px;
+}
+
+.site-main {
+  flex: 1;
+  width: min(1200px, 100%);
+  margin: 0 auto;
+  padding: var(--gap) max(1rem, env(safe-area-inset-left));
+}
+
+.site-footer {
+  padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+  background: var(--glass-strong);
+}
+
+.page-heading {
+  margin: 0.5rem 0 var(--gap);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.8);
+}
+
+.page-heading h1 {
+  margin: 0;
+  font: 700 clamp(1.75rem, 4vw, 2.5rem) / 1.1 var(--mono);
+}
+
+.page-heading p {
+  margin: 0.25rem 0 0;
+  color: var(--text);
+  opacity: 0.85;
+}
+
+/* Buttons */
+.button,
+.icon-button {
+  font: inherit;
+  color: var(--text);
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.45rem 1.1rem;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.25rem;
+}
+
+.button:hover,
+.icon-button:hover:not(:disabled) {
+  background: rgb(255 140 42 / 0.25);
+}
+
+.icon-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Rover tiles (home page) */
+.rover-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+}
+
+.rover-tile {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+
+.rover-tile:hover,
+.rover-tile:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+}
+
+.rover-tile-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.rover-tile-body {
+  padding: 1rem;
+}
+
+.rover-tile-name {
+  margin: 0 0 0.4rem;
+  font: 700 1.4rem var(--mono);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid currentColor;
+}
+
+.badge.is-active {
+  color: var(--ok);
+}
+
+.badge.is-ended {
+  color: var(--muted);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem 1rem;
+  margin: 0.8rem 0 0;
+  font-size: 0.9rem;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  text-align: right;
+  font-family: var(--mono);
+}
+
+/* Sol navigation */
+.sol-navigator {
+  position: sticky;
+  top: 4.25rem;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: var(--gap);
+  padding: 0.4rem 0.6rem;
+  background: var(--glass-strong);
+}
+
+.sol-current {
+  display: grid;
+  min-width: 4.5rem;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.sol-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.sol-number {
+  font: 700 1.3rem var(--mono);
+  color: var(--accent-strong);
+}
+
+.sol-jump {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.sol-jump input {
+  width: 7rem;
+  font: inherit;
+  color: var(--text);
+  background: rgb(0 0 0 / 0.35);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.4rem 0.8rem;
+}
+
+/* Photo grid */
+.photo-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(45%, 180px), 1fr));
+}
+
+.photo-tile {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: zoom-in;
+  /* Skeleton shimmer until the image has loaded */
+  background: linear-gradient(
+      100deg,
+      rgb(255 255 255 / 0.05) 30%,
+      rgb(255 255 255 / 0.14) 50%,
+      rgb(255 255 255 / 0.05) 70%
+    )
+    0 0 / 300% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.photo-tile.is-loaded {
+  animation: none;
+  background: #000;
+}
+
+.photo-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+
+.photo-tile.is-loaded img {
+  opacity: 1;
+}
+
+.photo-tile:hover img {
+  transform: scale(1.04);
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -150% 0;
+  }
+}
+
+.load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--gap);
+}
+
+/* Status (loading / empty / error) */
+.status {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  max-width: 32rem;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.status-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.status-detail {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Photo viewer */
+.viewer {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--text);
+  background: transparent;
+}
+
+.viewer[open] {
+  display: grid;
+  place-items: center;
+}
+
+.viewer::backdrop {
+  background: rgb(0 0 0 / 0.88);
+}
+
+.viewer-figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  max-width: min(96vw, 1200px);
+  pointer-events: none;
+}
+
+.viewer-figure img {
+  max-height: calc(100dvh - 8rem);
+  width: auto;
+  border-radius: 8px;
+  pointer-events: auto;
+}
+
+.viewer-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+  padding: 0 1rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+  pointer-events: auto;
+}
+
+.viewer-title {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.viewer-caption a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.viewer .icon-button {
+  position: fixed;
+  background: var(--glass-strong);
+}
+
+.viewer-close {
+  top: max(1rem, env(safe-area-inset-top));
+  right: 1rem;
+}
+
+.viewer-previous,
+.viewer-next {
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.viewer-previous {
+  left: 1rem;
+}
+
+.viewer-next {
+  right: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
