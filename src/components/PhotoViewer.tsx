@@ -32,6 +32,7 @@ export function PhotoViewer({
   onClose,
 }: PhotoViewerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const photo = photos[index];
   const hasPrevious = index > 0;
@@ -46,6 +47,9 @@ export function PhotoViewer({
     if (!dialog || dialog.open) return;
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', ''); // environments without <dialog> support
+    // showModal() focuses the first focusable element (the "Full resolution" link, which then
+    // shows a focus ring); start on Close instead.
+    closeRef.current?.focus();
   }, []);
 
   // Listen on window (capture phase) so arrow keys work wherever focus is, and run before the
@@ -108,10 +112,10 @@ export function PhotoViewer({
       </figure>
       <button
         type="button"
+        ref={closeRef}
         className="icon-button viewer-close"
         onClick={onClose}
         aria-label="Close"
-        autoFocus
       >
         <Close />
       </button>
