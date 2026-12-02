@@ -121,7 +121,8 @@ RoverBook is the "Space room" of the owner's homepage (https://royc1989.github.i
 - **Shared with the homepage:** the night-sky background colour, its CSS starfield, sunlight from the top left, bold sans headings, uppercase section labels with a hairline, and a link home in the header (the owner's silhouette avatar, `src/assets/roy.svg`, a copy of the homepage's favicon).
 - **RoverBook's own:** the orange Mars accent (the homepage's is gold), monospace for numbers (sols, dates, distances), and the drawn Mars.
 - **Mars is drawn in CSS** (`body::before` in `styles.css`), not a photo: it stays sharp at every screen size. The disc is opaque, so its dark rust night side hides the stars behind it.
-- **Logo:** Mars in the homepage's thin-line icon style (24 px grid, 1.5 stroke), with a polar cap and one crater. Avoid two marks side by side: an earlier draft read as a smiley face.
+- **Logo:** a small copy of the drawn Mars: a lit crescent from the top left fading into the night side, on the night-sky colour. No outlines (the owner didn't like a thick-line icon).
+- **Rover tiles:** all four photos are JPL renders in one style (Perseverance PIA23764, Curiosity PIA14175, plus the earlier Opportunity and Spirit renders), cropped to 800×600 WebP. Each fades into its card (`mask-image`), with a light grade that lifts on hover.
 
 ## Data sources (risk R1 in the plan)
 
@@ -140,4 +141,4 @@ RoverBook is the "Space room" of the owner's homepage (https://royc1989.github.i
 - Developed on a Raspberry Pi 4 (4 GB RAM, arm64). Avoid parallel heavy builds. See the workspace `CLAUDE.md` one level up, if present.
 - `node_modules` is about 175 MB. Vite builds in about 1 s and the full test run takes about 20 s on the Pi.
 - There are no image tools on the Pi. The rover WebP photos, `og-image.jpg` and the PNG icons were made once with `sharp` from a throwaway folder in `scratch/`, which is not a project dependency.
-- **Icons:** `logo.svg` is the source. `apple-touch-icon.png` (180 px) has square corners because iOS rounds them itself. The manifest's PNGs (192 and 512 px) let Android offer to install the app; `icon-maskable-512.png` keeps the planet inside the middle 80 % so launchers can crop it to any shape. Re-render them if the logo changes (the 2026-12-02 script: square variant = the logo with its round background as a full square; `favicon.ico` holds 16/24/32/48 px PNGs).
+- **Icons:** `logo.svg` is the source. `apple-touch-icon.png` (180 px) has square corners because iOS rounds them itself. The manifest's PNGs (192 and 512 px) let Android offer to install the app; `icon-maskable-512.png` keeps the planet inside the middle 80 % so launchers can crop it to any shape. Re-render them if the logo changes (the 2026-12-02 script: square variant = the logo with its round background as a full square, used for the Apple and maskable icons; `favicon.ico` holds 16/24/32/48 px PNGs).
