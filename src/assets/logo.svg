@@ -1,10 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- A small copy of the drawn Mars backdrop: a lit crescent from above, fading into the night side. -->
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#7f3f00"/>
-      <stop offset="0.63" stop-color="#ff7f00"/>
+    <radialGradient id="mars" cx="0.8" cy="0.04" r="1">
+      <stop offset="0" stop-color="#f0a06a" />
+      <stop offset="0.16" stop-color="#d06a35" />
+      <stop offset="0.3" stop-color="#8f3d1e" />
+      <stop offset="0.44" stop-color="#4e2010" />
+      <stop offset="0.6" stop-color="#24110b" />
+      <stop offset="0.78" stop-color="#170c09" />
+    </radialGradient>
+    <linearGradient id="rim" x1="0.8" y1="0.05" x2="0.35" y2="0.6">
+      <stop offset="0" stop-color="#ffc89a" stop-opacity="0.9" />
+      <stop offset="0.55" stop-color="#ff8c46" stop-opacity="0.25" />
+      <stop offset="1" stop-color="#ff8c46" stop-opacity="0" />
     </linearGradient>
   </defs>
-  <rect width="500" height="500" rx="50" fill="url(#g)"/>
-  <text x="250" y="400" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="440" fill="#000">R</text>
+  <circle cx="32" cy="32" r="32" fill="#0b0e17" />
+  <circle cx="32" cy="32" r="23" fill="url(#mars)" />
+  <circle cx="32" cy="32" r="23" fill="none" stroke="url(#rim)" stroke-width="1.5" />
 </svg>

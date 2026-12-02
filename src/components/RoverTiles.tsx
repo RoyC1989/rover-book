@@ -8,7 +8,7 @@ export function RoverTiles({ rovers }: { rovers: Rover[] }) {
   return (
     <>
       <title>RoverBook: photos from the Mars rovers</title>
-      <h1 className="visually-hidden">Choose a Mars rover</h1>
+      <h1 className="section-label">Choose a Mars rover</h1>
       <ul className="rover-tiles">
         {rovers.map((rover) => (
           <li key={rover.id}>
