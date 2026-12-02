@@ -46,4 +46,4 @@ Every push to `main` runs the tests, builds the site and deploys it to GitHub Pa
 
 ## Credits
 
-Images courtesy of NASA/JPL-Caltech and the instrument teams credited with each photo. RoverBook isn't affiliated with or endorsed by NASA. Made by [Roy C.](https://royca.be/)
+Images courtesy of NASA/JPL-Caltech and the instrument teams credited with each photo. RoverBook isn't affiliated with or endorsed by NASA. Made by [Roy C.](https://royc1989.github.io/)

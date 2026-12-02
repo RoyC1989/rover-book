@@ -20,7 +20,7 @@ export function Layout() {
       </main>
       <footer className="site-footer">
         RoverBook by{' '}
-        <a href="https://royca.be/" target="_blank" rel="noreferrer">
+        <a href="https://royc1989.github.io/" target="_blank" rel="noreferrer">
           Roy C.
         </a>{' '}
         · Images courtesy of{' '}
