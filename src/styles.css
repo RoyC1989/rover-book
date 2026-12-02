@@ -23,7 +23,7 @@
   box-sizing: border-box;
 }
 
-/* The homepage's CSS starfield, with sunlight coming in from the top left. */
+/* The homepage's CSS starfield, with sunlight coming in from above. */
 html {
   background:
     radial-gradient(1px 1px at 12% 8%, #fff8 50%, transparent),
@@ -36,7 +36,7 @@ html {
     radial-gradient(1px 1px at 82% 70%, #fff5 50%, transparent),
     radial-gradient(1px 1px at 20% 88%, #fff6 50%, transparent),
     radial-gradient(1px 1px at 63% 93%, #fff5 50%, transparent),
-    radial-gradient(ellipse at 10% 0%, #f4b86014, transparent 50%), var(--bg);
+    radial-gradient(ellipse at 70% 0%, #f4b86014, transparent 50%), var(--bg);
   background-attachment: fixed;
 }
 
@@ -46,30 +46,30 @@ body::before {
   content: '';
   position: fixed;
   z-index: -1;
-  width: max(150vmax, 1100px);
+  width: max(200vw, 160vh, 1200px);
   aspect-ratio: 1;
-  left: 50%;
-  top: max(38vh, 16rem);
-  translate: -62% 0;
+  left: 22%;
+  top: max(24vh, 12rem);
+  translate: -50% 0;
   border-radius: 50%;
   background:
-    /* dusty highlands and darker plains near the lit edge */
-    radial-gradient(ellipse 8% 2.5% at 33% 4%, rgb(80 26 10 / 0.35), transparent),
-    radial-gradient(ellipse 12% 3% at 46% 3%, rgb(255 190 140 / 0.1), transparent),
-    radial-gradient(ellipse 6% 2% at 40% 8%, rgb(70 24 10 / 0.3), transparent),
-    /* day side fading over the terminator into the night side */
+    /* dusty highlands and darker plains just below the lit edge */
+    radial-gradient(ellipse 6% 1.4% at 60% 2.6%, rgb(80 26 10 / 0.4), transparent),
+    radial-gradient(ellipse 10% 2% at 70% 4%, rgb(255 190 140 / 0.08), transparent),
+    radial-gradient(ellipse 5% 1.4% at 78% 7%, rgb(70 24 10 / 0.35), transparent),
+    /* sunlight from above: a thin crescent along the top edge, then the night side */
     radial-gradient(
-        circle at 34% 2%,
-        #d9824c 0%,
-        #b45428 5%,
-        #7a3218 11%,
-        #3d1a0e 18%,
-        #1d0f0a 26%,
-        #160c09 34%
+        ellipse 100% 100% at 75% -30%,
+        #e39a64 33.8%,
+        #c4602f 35.5%,
+        #8a3a1c 38%,
+        #4a1f10 42%,
+        #24110b 48%,
+        #170c09 56%
       );
   box-shadow:
-    inset 1.2vmax 1.2vmax 2.5vmax -1vmax rgb(255 200 150 / 0.45),
-    -0.6vmax -0.6vmax 3vmax rgb(255 140 70 / 0.22);
+    inset 0.4vmax 0.8vmax 1.6vmax -0.8vmax rgb(255 200 150 / 0.5),
+    0.4vmax -0.6vmax 3vmax rgb(255 140 70 / 0.2);
 }
 
 body {

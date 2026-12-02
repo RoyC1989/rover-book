@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- A small copy of the drawn Mars backdrop: a lit crescent from the top left, fading into the night side. -->
+  <!-- A small copy of the drawn Mars backdrop: a lit crescent from above, fading into the night side. -->
   <defs>
-    <radialGradient id="mars" cx="0.12" cy="0.08" r="1">
+    <radialGradient id="mars" cx="0.8" cy="0.04" r="1">
       <stop offset="0" stop-color="#f0a06a" />
       <stop offset="0.16" stop-color="#d06a35" />
       <stop offset="0.3" stop-color="#8f3d1e" />
@@ -9,7 +9,7 @@
       <stop offset="0.6" stop-color="#24110b" />
       <stop offset="0.78" stop-color="#170c09" />
     </radialGradient>
-    <linearGradient id="rim" x1="0.15" y1="0.1" x2="0.6" y2="0.6">
+    <linearGradient id="rim" x1="0.8" y1="0.05" x2="0.35" y2="0.6">
       <stop offset="0" stop-color="#ffc89a" stop-opacity="0.9" />
       <stop offset="0.55" stop-color="#ff8c46" stop-opacity="0.25" />
       <stop offset="1" stop-color="#ff8c46" stop-opacity="0" />
