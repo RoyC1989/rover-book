@@ -114,6 +114,15 @@ contract/             live feed contract tests (weekly CI job: nasa-feeds.yml)
 
 **Link previews:** `index.html` has Open Graph tags and `public/og-image.jpg` (1200×630, made once with `sharp` in `scratch/`). Crawlers don't run JavaScript, so every page shares the same card, and the absolute site URL is hard-coded there. Limitation: GitHub Pages serves deep links (`/rover-book/<rover>/sol/…`) from `404.html` with HTTP status 404, and some crawlers (Facebook/WhatsApp) skip previews for non-200 pages. Only the home URL is sure to get a preview.
 
+## Look (agreed with the owner, 2026-12-02)
+
+RoverBook is the "Space room" of the owner's homepage (https://royc1989.github.io/): its own place, but visibly part of the same site.
+
+- **Shared with the homepage:** the night-sky background colour, its CSS starfield, sunlight from the top left, bold sans headings, uppercase section labels with a hairline, and a link home in the header (the owner's silhouette avatar, `src/assets/roy.svg`, a copy of the homepage's favicon).
+- **RoverBook's own:** the orange Mars accent (the homepage's is gold), monospace for numbers (sols, dates, distances), and the drawn Mars.
+- **Mars is drawn in CSS** (`body::before` in `styles.css`), not a photo: it stays sharp at every screen size. The disc is opaque, so its dark rust night side hides the stars behind it.
+- **Logo:** Mars in the homepage's thin-line icon style (24 px grid, 1.5 stroke), with a polar cap and one crater. Avoid two marks side by side: an earlier draft read as a smiley face.
+
 ## Data sources (risk R1 in the plan)
 
 - **Perseverance:** `https://mars.nasa.gov/rss/api/?feed=raw_images&category=mars2020&feedtype=json`, filtered by sol with `condition_2=<sol>:sol:gte&condition_3=<sol>:sol:lte`.
@@ -130,5 +139,5 @@ contract/             live feed contract tests (weekly CI job: nasa-feeds.yml)
 
 - Developed on a Raspberry Pi 4 (4 GB RAM, arm64). Avoid parallel heavy builds. See the workspace `CLAUDE.md` one level up, if present.
 - `node_modules` is about 175 MB. Vite builds in about 1 s and the full test run takes about 20 s on the Pi.
-- There are no image tools on the Pi. The WebP assets, `og-image.jpg` and the PNG icons were made once with `sharp` from a throwaway folder in `scratch/`, which is not a project dependency.
-- **Icons:** `logo.svg` is the source. `apple-touch-icon.png` (180 px) has square corners because iOS rounds them itself. The manifest's PNGs (192 and 512 px) let Android offer to install the app; `icon-maskable-512.png` keeps the R inside the middle 80 % so launchers can crop it to any shape. Re-render them if the logo changes.
+- There are no image tools on the Pi. The rover WebP photos, `og-image.jpg` and the PNG icons were made once with `sharp` from a throwaway folder in `scratch/`, which is not a project dependency.
+- **Icons:** `logo.svg` is the source. `apple-touch-icon.png` (180 px) has square corners because iOS rounds them itself. The manifest's PNGs (192 and 512 px) let Android offer to install the app; `icon-maskable-512.png` keeps the planet inside the middle 80 % so launchers can crop it to any shape. Re-render them if the logo changes (the 2026-12-02 script: square variant = the logo with its round background as a full square; `favicon.ico` holds 16/24/32/48 px PNGs).

@@ -1,5 +1,6 @@
 import { Link, Outlet, useLocation } from 'react-router';
 import logo from '../assets/logo.svg';
+import roy from '../assets/roy.svg';
 import { ErrorBoundary } from './ErrorBoundary';
 
 export function Layout() {
@@ -11,6 +12,10 @@ export function Layout() {
           <img src={logo} alt="" width={28} height={28} />
           <span>RoverBook</span>
         </Link>
+        <a href="https://royc1989.github.io/" className="home-link">
+          <span className="home-link-text">Roy's corner of the universe</span>
+          <img src={roy} alt="" width={32} height={32} />
+        </a>
       </header>
       <main className="site-main">
         {/* Going to another page clears a crash. (A `key` would remount the gallery on every sol.) */}

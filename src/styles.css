@@ -1,7 +1,8 @@
-/* RoverBook: dark glass panels on a Mars backdrop. Plain CSS, no framework. */
+/* RoverBook: dark glass panels over a drawn Mars, under the same starry sky as royc1989.github.io.
+   Plain CSS, no framework. */
 :root {
   color-scheme: dark;
-  --bg: #0b0b0f;
+  --bg: #0b0e17; /* the homepage's night sky */
   --text: #f3ece6;
   --muted: #c2b4a8;
   --accent: #ff8c2a;
@@ -22,8 +23,53 @@
   box-sizing: border-box;
 }
 
+/* The homepage's CSS starfield, with sunlight coming in from the top left. */
 html {
-  background: var(--bg) url('./assets/mars-background.webp') center / cover fixed no-repeat;
+  background:
+    radial-gradient(1px 1px at 12% 8%, #fff8 50%, transparent),
+    radial-gradient(1px 1px at 33% 22%, #fff6 50%, transparent),
+    radial-gradient(1.5px 1.5px at 52% 5%, #fffa 50%, transparent),
+    radial-gradient(1px 1px at 71% 35%, #fff5 50%, transparent),
+    radial-gradient(1px 1px at 90% 15%, #fff7 50%, transparent),
+    radial-gradient(1px 1px at 6% 48%, #fff5 50%, transparent),
+    radial-gradient(1.5px 1.5px at 44% 62%, #fff6 50%, transparent),
+    radial-gradient(1px 1px at 82% 70%, #fff5 50%, transparent),
+    radial-gradient(1px 1px at 20% 88%, #fff6 50%, transparent),
+    radial-gradient(1px 1px at 63% 93%, #fff5 50%, transparent),
+    radial-gradient(ellipse at 10% 0%, #f4b86014, transparent 50%), var(--bg);
+  background-attachment: fixed;
+}
+
+/* Mars, drawn in CSS so it stays sharp at every screen size. The disc is opaque: its night side
+   (a dark rust, not black) hides the stars behind it. Lit from the top left, like the homepage. */
+body::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  width: max(150vmax, 1100px);
+  aspect-ratio: 1;
+  left: 50%;
+  top: max(38vh, 16rem);
+  translate: -62% 0;
+  border-radius: 50%;
+  background:
+    /* dusty highlands and darker plains near the lit edge */
+    radial-gradient(ellipse 8% 2.5% at 33% 4%, rgb(80 26 10 / 0.35), transparent),
+    radial-gradient(ellipse 12% 3% at 46% 3%, rgb(255 190 140 / 0.1), transparent),
+    radial-gradient(ellipse 6% 2% at 40% 8%, rgb(70 24 10 / 0.3), transparent),
+    /* day side fading over the terminator into the night side */
+    radial-gradient(
+        circle at 34% 2%,
+        #d9824c 0%,
+        #b45428 5%,
+        #7a3218 11%,
+        #3d1a0e 18%,
+        #1d0f0a 26%,
+        #160c09 34%
+      );
+  box-shadow:
+    inset 1.2vmax 1.2vmax 2.5vmax -1vmax rgb(255 200 150 / 0.45),
+    -0.6vmax -0.6vmax 3vmax rgb(255 140 70 / 0.22);
 }
 
 body {
@@ -77,7 +123,11 @@ img {
   z-index: 10;
   border-radius: 0;
   border-width: 0 0 1px;
-  padding: 0.6rem max(1rem, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem max(1rem, env(safe-area-inset-right)) 0.6rem max(1rem, env(safe-area-inset-left));
   padding-top: max(0.6rem, env(safe-area-inset-top));
 }
 
@@ -87,12 +137,58 @@ img {
   gap: 0.6rem;
   color: var(--text);
   text-decoration: none;
-  font: 700 1.25rem var(--mono);
-  letter-spacing: 0.02em;
+  font: 700 1.25rem var(--font);
 }
 
-.brand img {
-  border-radius: 6px;
+/* Back to the homepage: the owner's avatar, ringed in the homepage's gold */
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.home-link:hover {
+  color: var(--text);
+}
+
+.home-link img {
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px #f4b86040;
+}
+
+/* On phones only the avatar shows; the text stays for screen readers. */
+@media (width < 30rem) {
+  .home-link-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* A small uppercase label with a hairline, like the homepage's section headings */
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.5rem 0 var(--gap);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
 }
 
 .site-main {
@@ -117,7 +213,7 @@ img {
 
 .page-heading h1 {
   margin: 0;
-  font: 700 clamp(1.75rem, 4vw, 2.5rem) / 1.1 var(--mono);
+  font: 700 clamp(1.75rem, 4vw, 2.5rem) / 1.1 var(--font);
 }
 
 .page-heading p {
@@ -252,7 +348,7 @@ img {
 
 .rover-tile-name {
   margin: 0 0 0.4rem;
-  font: 700 1.4rem var(--mono);
+  font: 700 1.4rem var(--font);
 }
 
 .badge {
